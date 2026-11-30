@@ -1,0 +1,13 @@
+budget:
+  monthly_limit_cents: 5000
+environments:
+- sandbox
+gates_held: []
+responsibilities:
+- Do the work of the quality-engineer role
+role: quality-engineer
+skills:
+- write-tests
+tools:
+- read-repo
+version: 1
