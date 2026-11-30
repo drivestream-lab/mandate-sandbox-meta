@@ -1,0 +1,14 @@
+budget:
+  monthly_limit_cents: 5000
+environments:
+- sandbox
+gates_held: []
+responsibilities:
+- Do the work of the product-manager role
+role: product-manager
+skills:
+- write-outline
+- write-prd
+tools:
+- read-repo
+version: 1
