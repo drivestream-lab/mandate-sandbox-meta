@@ -7,7 +7,7 @@ PM workspace for **drivestream-lab** (`mandate-sandbox-meta`).
 
 Installed under **`.harness/skills/<skill>/`** (hub) mirrored to **`.agents/skills/`** and **`.claude/skills/`**:
 
-- Prayog PM bundle @ **v0.5.6**: `/prd-think`, `/prd-quality`, `/validate-requirements`, `/review-findings`, `/update-documents`, `/prd-impact-map`, `/purge-initiative-artifacts-meta`, `/commit-workspace`, `/open-draft-pr`, `/create-board-tickets`
+- Prayog PM bundle @ **v3.0.0-rc.1**: `/write-outline`, `/write-prd`, `/run-readiness`, `/sign-gate`, `/check-stale`, `/sync-tickets`, `/commit-workspace`, `/open-draft-pr`, `/create-board-tickets`
 - Authoring (human): `/prd-think` → `/prd-quality` → promote → validate chain
 
 Pin record: [`.harness-pin.yaml`](.harness-pin.yaml) (`profile: meta-pm`).
@@ -16,7 +16,7 @@ Re-sync after clone: `launchpad apply-harness --meta --apply`
 
 ### Delivery bootstrap
 
-- Contract: **sdd-delivery/v2**
+- Contract: **sdd-delivery/v3**
 - Workflow: `prayog-skills/workflow.yaml`
 - Pin record: `.harness-pin.yaml`
 - Skill hub: `.harness/skills/`

@@ -1,43 +1,36 @@
 apiVersion: launchpad/v1
 kind: GovernanceConfig
 
-# A governed programme (PL-13, PL-14). require_pr_reviews is 0; the required
-# checks mandate/gate-decision and mandate-verify, and the App-only merge
-# restriction, are added by hand after init-client (Launchpad 0.5.39 does not
-# automate rulesets). See RUNBOOK.md step 6.
-
 org: drivestream-lab
+profile: mandate
+status_check_apps:
+  mandate/gate-decision: 5832609
+tracker:
+  kind: github
+  project: Mandate sandbox
 
 stack_profiles:
-  meta-pm: Programme management meta repo
-  python-backend: Python services under python-services-rules
+  meta-pm: Programme management
+  python-backend: Python service
 
 teams:
-  - name: mandate-pm
-    description: Mandate programme management
-    privacy: closed
-  - name: mandate-pe
-    description: Mandate principal engineering
-    privacy: closed
-  - name: mandate-release-managers
-    description: L0 holders of the production release gate (develop into main)
-    privacy: closed
-  - name: mandate-sandbox-devs
-    description: Humans who may inspect the sandbox; agents act through Paperclip
+  - name: platform-engineer
+    description: Platform owners
     privacy: closed
 
 repos:
   mandate-sandbox-meta:
     stack: meta-pm
-    teams: [mandate-pm, mandate-pe, mandate-release-managers]
+    role: meta
+    teams: [platform-engineer]
     visibility: public
-    description: Meta repo for the Mandate sandbox programme
-
+    description: Mandate sandbox meta
   mandate-sandbox-svc:
     stack: python-backend
-    teams: [mandate-sandbox-devs, mandate-pe, mandate-release-managers]
+    role: service
+    teams: [platform-engineer]
     visibility: public
-    description: Toy service the sandbox agents build (one in-memory /items resource)
+    description: Mandate sandbox service
 
 policy:
   default_branch: main
@@ -46,4 +39,5 @@ policy:
   dismiss_stale_reviews: true
 
 project_board:
-  enabled: false
+  enabled: true
+  name: Mandate sandbox
