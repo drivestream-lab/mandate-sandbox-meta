@@ -41,8 +41,8 @@ Launchpad does not delete files (KEEP/PURGE is pin semantics).
 
 ## Repository truth
 
-- PRDs: `prd/`
-- Reports and impact maps: `prd/reports/`
+- PRDs: `docs/prd/`
+- Readiness reports: `docs/readiness/`
 - Service ownership: `config/service-catalog*.yaml`
 - Programme/harness configuration: `config/`
 
