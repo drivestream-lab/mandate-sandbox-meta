@@ -1,0 +1,14 @@
+budget:
+  monthly_limit_cents: 5000
+environments:
+- sandbox
+gates_held: []
+responsibilities:
+- Do the work of the tech-lead role
+role: tech-lead
+skills:
+- write-spec
+- review-spec
+tools:
+- read-repo
+version: 1
