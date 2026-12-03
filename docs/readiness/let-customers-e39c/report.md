@@ -1,3 +1,3 @@
 # Readiness let-customers-e39c
 
-verdict needs-input. red-team: rival shape named
+verdict findings. red-team: rival shape named
