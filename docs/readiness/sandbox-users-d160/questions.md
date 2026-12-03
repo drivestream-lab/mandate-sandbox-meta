@@ -1,8 +1,8 @@
-# Question log: sandbox-users-d160 (candidate n=1, round 1; visit 2 check)
+# Question log: sandbox-users-d160 (candidate n=1, round 1; visit 3 check)
 
-Grilling is not installed in this runtime (no `grilling` skill found), so all ten questions are answered in this file, as the issue directs. No question needs a person (no business priority, legal or money decision). Blocking rows are Q1 and Q2; both are answered and folded into the revised candidate.
+Grilling is not installed in this runtime (no `grilling` skill and no meta checkout), so all ten questions are answered in this file, as the issue directs. No question needs a person (no business priority, legal or money decision). Blocking rows are Q1 and Q2; both are answered and folded into the revised candidate.
 
-Round 2 check (visit 2, against `docs/prd/sandbox-users-d160/1.md` revision 9107e438): every answer below is folded into the candidate. Q1 to R7 and A-2 replacement; Q2 to R3, NP-2, J5; Q3 to R1, R2; Q4 to R4, J3, OQ-4; Q5 to NG-5, C-1, OQ-7; Q6 to C-4, OQ-8; Q7 to actors, OQ-1; Q8 to R4, OQ-3; Q9 to NP-3, OQ-6; Q10 to seams, OQ-9. No new question is raised in visit 2: the log is at the cap of 10. New findings are recorded in the readiness report, not as rows here.
+Round 3 check (visit 3, against `docs/prd/sandbox-users-d160/1.md` revision b08a73f0): every answer below is folded into the candidate. Q1 to R7, decision log item 9, success check 7; Q2 to R3, NP-2, J5; Q3 to R1, R2; Q4 to R4, J3, OQ-4; Q5 to NG-5, C-1, OQ-7; Q6 to C-4, OQ-8; Q7 to actors, OQ-1; Q8 to R4, OQ-3; Q9 to NP-3, OQ-6; Q10 to seams, OQ-9. No new question is raised in visit 3: the log is at the cap of 10. New findings are recorded in the readiness report, not as rows here.
 
 ```yaml
 question: "Which names count as a match for a lookup?"
