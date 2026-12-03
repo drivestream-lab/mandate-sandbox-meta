@@ -1,8 +1,8 @@
-# Readiness question log: sandbox-users-6d20 (candidate n=1, visit 2)
+# Readiness question log: sandbox-users-6d20 (candidate n=1, visit 3)
 
-Grilling is not present in this run's workspace, so no interview ran. Each answer is the agent product-manager's same-persona answer, with its reason, source and confidence written in the `answer` field. A person can overwrite any answer. Rows with `blocks: true` gate /write-prd revise, promote and /sign-gate prd until their answer is filled. All nine are filled.
+Grilling is not present in this run's workspace, so no interview ran. Each answer is the agent product-manager's same-persona answer, with its reason, source and confidence written in the `answer` field. A person can overwrite any answer. Rows with `blocks: true` gate /write-prd revise, promote and /sign-gate prd until their answer is filled. All ten are filled.
 
-Q1 to Q8 are carried from visit 1 with answers unchanged. Q2 has a visit 2 note. Q9 is new in visit 2.
+Q1 to Q9 are carried from visit 2 with answers unchanged. Q10 is new in visit 3: the PRD names only "a sandbox user" as the searcher, while its seams put existing /items callers on the same request.
 
 ```yaml
 question: "Is an item's name an existing field on items, or a new field?"
@@ -201,5 +201,29 @@ options:
 raiser: product-manager
 blocks: true
 answer: "A. Reason: Q8 already treats a blank term as no term, and trimming outer spaces is the same rule applied to a near-miss. It keeps exact matching on the name (N3) and adds no error path (N5). Source: agent PM, from the PRD negative paths, OQ-1, Q8, N3 and N5. Confidence: medium. Not decided here, for /ground-prd or the spec: an item whose stored name itself has outer spaces cannot match a trimmed term. Whether such names exist is unverified. This is non-blocking."
+round: 1
+```
+
+```yaml
+question: "Can any caller of /items send a search term, or only sandbox users?"
+scenario: "The PRD's R1 to R3 say 'a sandbox user searches'. Its seams put sandbox users and existing /items callers on the same request. If a caller who is not a sandbox user sends a term, the spec must decide whether that term searches."
+example: "An existing /items caller that sends the term 'Blue Widget' gets the item named 'Blue Widget', as a sandbox user would. An existing caller that sends no term gets the full list, as today."
+recommendation: "A. The brief names sandbox users as the people who need search, not as the only callers allowed to use it. The PRD's own seams put existing callers on the same request, so the API has to answer a term from them. B needs a caller-identity rule that neither the brief nor the PRD describes. C adds an error path that N5 rules out."
+options:
+  - id: "A"
+    text: "Any caller of /items may send a search term. One rule for every caller."
+    pros: "One rule. No caller check. Matches the brief's wording."
+    cons: "An existing caller that starts sending a term gets search results. A caller that sends no term is unaffected (N4)."
+  - id: "B"
+    text: "Only sandbox users may search. Other callers get the full list whatever term they send."
+    pros: "Narrow scope."
+    cons: "Needs a way to tell callers apart, which the PRD does not describe. Adds an access rule nobody asked for."
+  - id: "C"
+    text: "Other callers who send a term are refused with an error."
+    pros: "Explicit."
+    cons: "Adds the error path that N5 rules out."
+raiser: product-manager
+blocks: true
+answer: "A. Reason: the brief gives no access rule, and the PRD's seams already put existing callers on the search request, so one rule for all callers is the smallest that fits. R1 to R3 change their subject from 'a sandbox user' to 'a caller of /items' in the revise. Source: agent PM, from in--brief, PRD actors, seams, N4 and N5. Confidence: medium. A person may overwrite this answer."
 round: 1
 ```
