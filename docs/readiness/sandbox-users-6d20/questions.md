@@ -1,6 +1,8 @@
-# Readiness question log: sandbox-users-6d20 (candidate n=1, round 1)
+# Readiness question log: sandbox-users-6d20 (candidate n=1, visit 2)
 
-Grilling is not installed on this run, so no interview ran. Each answer is the agent product-manager's same-persona answer, with its reason, source and confidence written in the `answer` field. A person can overwrite any answer. Rows with `blocks: true` gate /write-prd revise, promote and /sign-gate prd until their answer is filled, and all five are filled here.
+Grilling is not present in this run's workspace, so no interview ran. Each answer is the agent product-manager's same-persona answer, with its reason, source and confidence written in the `answer` field. A person can overwrite any answer. Rows with `blocks: true` gate /write-prd revise, promote and /sign-gate prd until their answer is filled. All nine are filled.
+
+Q1 to Q8 are carried from visit 1 with answers unchanged. Q2 has a visit 2 note. Q9 is new in visit 2.
 
 ```yaml
 question: "Is an item's name an existing field on items, or a new field?"
@@ -42,7 +44,7 @@ options:
     cons: "Widens results beyond what the brief names. Makes R2 and J4 ambiguous."
 raiser: product-manager
 blocks: true
-answer: "B. Reason: the brief asks to find a specific item by a name the user knows, and case-insensitive exact removes a trivial miss without widening results. Substring would return partial-name hits the brief does not ask for. Source: agent PM, from in--brief and PRD N3. Confidence: medium. Note: R1 says exact name but the PRD default is substring. The revise must align them."
+answer: "B. Reason: the brief asks to find a specific item by a name the user knows, and case-insensitive exact removes a trivial miss without widening results. Substring would return partial-name hits the brief does not ask for. Source: agent PM, from in--brief and PRD N3. Confidence: medium. Visit 2: the revised candidate states this rule in R1, R2 and C-c."
 round: 1
 ```
 
@@ -110,7 +112,7 @@ options:
     cons: "Two surfaces to document and keep in step."
 raiser: product-manager
 blocks: false
-answer: "A (PRD default). Non-blocking: the interface shape is HOW, so the spec decides. R1 to R5 hold under either option. Source: agent PM, from PRD P7 and N4. Confidence: medium."
+answer: "A (PRD default). Non-blocking: the interface shape is HOW, so the spec decides. R1 to R5 hold under either option. Source: agent PM, from PRD P8 and N4. Confidence: medium."
 round: 1
 ```
 
@@ -175,5 +177,29 @@ options:
 raiser: product-manager
 blocks: true
 answer: "A. Reason: consistent with Q4 and R2, and it avoids a new error path. Source: agent PM, from PRD R2, Q4 and the negative-paths section. Confidence: medium. The PRD flagged this as new (Q8), and the outline was silent."
+round: 1
+```
+
+```yaml
+question: "When a search term has leading or trailing spaces around a non-blank name, is the term trimmed before matching?"
+scenario: "A sandbox user types 'Blue Widget ' with a trailing space, or ' Blue Widget' with a leading space. Under exact matching the term does not equal the name, so the result depends on this rule. The PRD's negative paths list this case as open (OQ-1)."
+example: "A sandbox user types 'Blue Widget ' with a trailing space, and the item named 'Blue Widget' is returned, because the outer spaces are trimmed before matching."
+recommendation: "A. Q8 already treats a blank term as no term, so trimming outer spaces applies the same rule to a near-miss. It keeps exact matching on the name (N3) and adds no error path (N5). B would make a stray space look like a missing item."
+options:
+  - id: "A"
+    text: "Trim leading and trailing spaces from the term, then match the whole name exactly, ignoring case."
+    pros: "Consistent with Q8. A stray space does not hide a real item. No new error path."
+    cons: "One more rule for the spec to state and test."
+  - id: "B"
+    text: "Match the term as typed. Leading or trailing spaces make it a different term."
+    pros: "Literal. Simplest to state."
+    cons: "'Blue Widget ' returns an empty set and looks broken."
+  - id: "C"
+    text: "Reject a term with outer spaces with an error."
+    pros: "Explicit."
+    cons: "Adds the error path that N5 rules out."
+raiser: product-manager
+blocks: true
+answer: "A. Reason: Q8 already treats a blank term as no term, and trimming outer spaces is the same rule applied to a near-miss. It keeps exact matching on the name (N3) and adds no error path (N5). Source: agent PM, from the PRD negative paths, OQ-1, Q8, N3 and N5. Confidence: medium. Not decided here, for /ground-prd or the spec: an item whose stored name itself has outer spaces cannot match a trimmed term. Whether such names exist is unverified. This is non-blocking."
 round: 1
 ```

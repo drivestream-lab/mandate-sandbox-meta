@@ -1,4 +1,4 @@
-# Readiness report: sandbox-users-6d20
+# Readiness report: sandbox-users-6d20 (visit 2)
 
 ## Stamp
 
@@ -13,28 +13,26 @@
 | role | product-manager |
 | model | claude-haiku-5-5 |
 
-Skill copy read: runtime skills folder `run-readiness--5cbe1cb09f/SKILL.md`. The meta checkout does not hold `prayog-skills`.
+Skill copy read: runtime skills folder `run-readiness--5cbe1cb09f/SKILL.md`. This run's workspace has no repo checkout, so `prayog-skills` and `.harness/skills/grilling/SKILL.md` could not be checked.
 
 ## impact
 
-No service catalogue is attached to this run, so the seams come only from PRD candidate 1.
+No service catalogue is attached to this run, so the seams come only from PRD candidate 1. These are who might care, not as-built behaviour.
 
-- Sandbox user to the /items API (PRD seams).
-- The existing in-memory /items service (PRD seams, R5).
-- Existing /items callers. PRD N4 and Q5 refer to them, but the PRD's actors section says "No other actor is in scope." See finding F5.
-
-This section names who might care. It does not claim as-built behaviour.
+- Sandbox user, to the /items API.
+- Existing /items callers, now listed as an actor (visit 1 F5, resolved).
+- The existing in-memory /items service (R5).
 
 ## grounding
 
-- Read on this run: issue document `in--brief` (rev 6e85a202) and `in--docs--prd--sandbox-users-6d20--1_md` (rev 488bcb69, PRD candidate n=1).
-- Not attached to this issue: `in--docs--outline--sandbox-users-6d20_md`. The PRD cites its decisions D1 to D7 and questions Q1 to Q7. Those citations could not be checked. See finding F6.
-- No repo checkout is present, so no as-built code was mapped. As-built mapping is /ground-prd, after the prd gate.
-- Community `grilling` is not installed, so no interview ran. Answers are the agent PM's same-persona answers, per the issue direction.
+- Read on this run: `in--brief` (rev f2ca3627-3e90-4f5f-9b20-b76875cfe562); `in--docs--prd--sandbox-users-6d20--1_md` (rev 4164ec6b-2b54-4d35-9b6a-9f7a0e3feba8, candidate n=1 as revised); `in--docs--readiness--sandbox-users-6d20--questions_md` (rev 09d1d66f-5339-4e96-9a67-a671b24e45b5); `in--docs--readiness--sandbox-users-6d20--report_md` (rev 2e256ed5-c929-4387-804a-2f93922f444f).
+- Not attached to this issue: `docs/outline/sandbox-users-6d20.md`. Its decisions D1 to D7 and questions Q1 to Q7 remain unchecked (visit 1 F6, carried over).
+- No repo checkout, so no as-built code was mapped. As-built mapping is /ground-prd, after the prd gate.
+- Grilling was not run. Answers are the agent PM's same-persona answers.
 
 ## questions
 
-Full question log: `docs--readiness--sandbox-users-6d20--questions_md`. Eight questions, round 1.
+Full log: `docs/readiness/sandbox-users-6d20/questions.md` (document key `docs--readiness--sandbox-users-6d20--questions_md`). Nine questions, round 1. Q1 to Q8 are unchanged from visit 1. Q9 is new in visit 2.
 
 | Q | Question | Blocks | Answer (option) | Confidence |
 |---|---|---|---|---|
@@ -45,39 +43,61 @@ Full question log: `docs--readiness--sandbox-users-6d20--questions_md`. Eight qu
 | Q5 | Option on list call, or separate route? | no (HOW) | A, PRD default | medium |
 | Q6 | Numeric success target? | no | A, none set | high |
 | Q7 | Item volume? | no (HOW) | A, sandbox scale | medium |
-| Q8 | Whitespace-only or very long term? | yes | A, treat as no term; long term gives empty set | medium |
-
-All five blocking questions are answered. Non-blocking questions are answered too.
+| Q8 | Whitespace-only or very long term? | yes | A, whitespace is no term; long term gives empty set | medium |
+| Q9 | Leading or trailing spaces around a name: trim before matching? | yes | A, trim outer spaces, then exact ignoring case | medium |
 
 ## eval
 
-### Structure table, candidate n=1
+### Visit 1 findings, checked against the revised candidate
+
+| Finding | Status |
+|---|---|
+| F1 R1 and R2 conflict with the substring default | Resolved. R1, R2 and C-c state exact matching, ignoring case. |
+| F2 whitespace or long term unspecified | Resolved for whitespace (R7, N5). Very long term is covered by R2. Leading and trailing spaces are not resolved (F-a). |
+| F3 empty term unspecified | Resolved by R3. |
+| F4 J4 order not stated | Resolved by reference. R6 says "in the same order the unfiltered /items list returns them". The order itself is not written out (F-c). |
+| F5 existing callers missing from actors | Resolved. Existing /items callers are listed under actors. |
+| F6 outline not attached | Not resolved. Citations kept and marked "not re-checked". |
+
+### Structure table, candidate n=1 (revised)
 
 | Section | Present | Gap |
 |---|---|---|
 | capabilities | yes (C1, C2) | none |
-| observable requirements | yes (R1 to R5) | R1 and R2 conflict with the Q2 default (F1) |
-| journeys | yes (J1 to J4) | J4 is open and its order is not stated (F4) |
-| negative paths | yes | empty term (F3) and whitespace or long term (F2) unspecified |
-| seams | yes | existing callers missing from actors (F5) |
-| WHAT, not HOW | yes | none (Q5 and Q7 are HOW and non-blocking) |
-| open questions first-class | yes (Q1 to Q8) | Q1 to Q4 and Q8 blocking; now answered in the log |
+| observable requirements | yes (R1 to R7) | none blocking; R6 order is a reference (F-c) |
+| journeys | yes (J1 to J4) | none |
+| negative paths | yes | leading and trailing spaces listed as not covered, and labelled non-blocking (F-a) |
+| seams | yes | none; the request shape is HOW and deferred to the spec (Q5) |
+| WHAT, not HOW | yes | none |
+| open questions first-class | yes | OQ-1 is visitor-visible but labelled non-blocking (F-a); the Q1 Blocks column does not match its record (F-b) |
 
 ### Handover
 
-**No.** A spec writer would have to guess a visitor-visible outcome in several places. The findings below name each gap.
+**No.** The candidate is structurally complete, but one visitor-visible negative path is open and mislabelled as non-blocking (F-a). Handover is judged on the candidate as it stands.
 
 ### Findings
 
-- **F1 (blocking).** R1 says "searches /items with the exact name of an existing item", but Q2's default says "Case-insensitive substring." Standard: an observable requirement must be testable without guessing. Answered in Q2 (B). Revise must align R1 and R2 with that answer.
-- **F2 (blocking).** "Whitespace-only or very long term: not covered by the brief or outline. See Q8." Standard: negative paths are covered or explicitly N/A. Answered in Q8 (A).
-- **F3 (blocking).** R3 says "When a sandbox user requests /items with no search term", and Q4 asks "Does an empty search term return the full list?" with confidence medium. Standard: observable requirement. Answered in Q4 (A).
-- **F4 (blocking).** J4 says "Default until answered: all matches, in the order the list already uses." Standard: journeys are observable, and the PRD must state the outcome. "The order the list already uses" is an as-built reference the PRD does not state. Answered in Q3 (A). Revise must name the order, and the spec or /ground-prd should confirm it.
-- **F5 (non-blocking, revise item).** The actors section says "No other actor is in scope." N4 says "existing callers could see different results from /items with no search term," and Q5 says "Seam and callers." Standard: the actor list covers everyone the seams touch. R3 and N4 already protect the unfiltered list, so this does not change what is built. Revise must reconcile the two.
-- **F6 (non-blocking, input gap).** The PRD's sources line says "the outline (issue document `in--docs--outline--sandbox-users-6d20_md`, decisions D1 to D7, open questions Q1 to Q7)". That document is not attached to this issue. Standard: cited sources must be readable. The defaults traced to D1 to D7 were not verified, which affects the confidence of Q1 and Q2. Q6 is also a business-priority question. I answered it with the PRD default (no target) and marked it non-blocking, because no requirement depends on a target. A business owner may want to set one; this is the answer most likely to change.
+- **F-a (blocking).** Quote from the PRD negative paths: "Term with leading or trailing spaces around a non-blank term: not covered by any answer. See open question OQ-1." Quote from OQ-1: "Visitor-visible result (non-blocking)". Standard, from the skill: `blocks: true` when the spec would guess a visitor-visible product outcome, and negative paths must be covered or explicitly N/A. Whether "Blue Widget " finds the item is visitor-visible, and the spec would have to guess it. Answered in Q9 (A). Revise must fold it in.
+- **F-b (non-blocking, revise item).** Quote from the PRD open-questions table, row Q1: "Success measure" in the Blocks column. The questions log has Q1 as `blocks: true`, and the whole job depends on an existing name field. Standard: the Blocks column must match the record. Revise should say what Q1 blocks.
+- **F-c (non-blocking).** Quote: R6 "in the same order the unfiltered /items list returns them". This is a determinate reference, so the spec does not have to guess. /ground-prd should confirm the unfiltered order. No revise needed.
+- **F-d (non-blocking).** Q1's existence of a name field is unverified (its answer says "the service code was not checked"). Nothing visitor-visible depends on it beyond the brief's wording. /ground-prd verifies.
+- **F-e (non-blocking, escalation considered).** Q6 is a business-priority question. Escalation applies only to blocking questions, and no requirement depends on a target. A business owner may set one, and this is the answer most likely to change.
+- **F6 (carried over, non-blocking).** The outline is not attached, so the D1 to D7 and Q1 to Q7 citations remain unchecked.
+
+### Proposed revise (for /write-prd; not applied here)
+
+1. Add R8: "When a sandbox user searches /items with a non-blank term that has leading or trailing spaces, the search uses the term with those outer spaces removed, then applies R1 and R2." Source: Q9 (A).
+2. In the negative-path bullet for leading and trailing spaces, cite R8 and remove "not covered by any answer".
+3. In the open-questions table, set OQ-1 to "Answered: trimmed (A, Q9)" with Blocks "Negative paths". Add Q9 to the decisions table.
+4. In the open-questions table, set the Q1 Blocks column to say what it blocks (F-b).
+
+### Red team
+
+Not run. It applies only after handover yes on a single candidate.
 
 ### Recommendation
 
-- Handover is **no**, and the outcome is **findings**.
-- Recommend `/write-prd` **revise** of latest n=1, folding in the answers in `questions.md`. Address F1 to F6.
-- Do **not** recommend n+1. Do **not** promote. The red-team step is not run, because it applies only after handover yes on a single candidate.
+- Handover: **no**. Outcome: **findings**.
+- Recommend `/write-prd` **revise** of latest n=1, folding in Q9 and the proposed revise items above. Address F-a and F-b. F-c, F-d, F-e and F6 are notes for the revise and for /ground-prd.
+- Do **not** recommend n+1. Do **not** promote.
+- Escalation: not triggered. No blocking question is unanswered after this visit. This is visit 2 of 3.
