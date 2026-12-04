@@ -1,6 +1,21 @@
 # Question log: sandbox-users-2435
 
-Candidate n=1, round 1. Raiser: product-manager. Answers are same-persona answers written by the agent PM (no grilling skill installed, no human PM available in this run). Each record below is one fenced yaml block; Mandate reads only those.
+Candidate n=1. Visit 2. Raiser: product-manager. Answers are same-persona answers written by the agent PM (no grilling skill installed, no human PM available in this run). Each record below is one fenced yaml block; Mandate reads only those. The nine visit-1 records are carried forward unchanged. Record 10 was raised at visit 2 and does not block.
+
+Index (outside the fences; the records carry no ids). Report numbering is by topic:
+
+| Record | Topic | Report id | Blocks |
+|---|---|---|---|
+| 1 | Response shape of a name search | Q8 | true |
+| 2 | Exact or partial match | Q2 | true |
+| 3 | Shared names return all or one | Q9 | true |
+| 4 | No-match result | Q5 | true |
+| 5 | Blank or whitespace-only name | Q6 | true |
+| 6 | Other callers and UI in scope | Q4 | true |
+| 7 | Every item has a name field | Q1 | false |
+| 8 | Success target beyond S1 to S5 | Q3 | false |
+| 9 | Owning repo of /items | Q7 | false |
+| 10 | Leading or trailing spaces in a name (visit 2) | Q10 | false |
 
 ```yaml
 question: "What does a name search response look like to the caller?"
@@ -215,5 +230,29 @@ options:
 raiser: product-manager
 blocks: false
 answer: "A. Reason: the owner does not change a visitor-visible outcome, and as-built facts are out of scope for readiness. Source: agent (product-manager, same-persona answer). Confidence: low that the owner is the meta repo, which the PRD front matter suggests but does not prove."
+round: 1
+```
+
+```yaml
+question: "Does a name with a leading or trailing space match an item with that name?"
+scenario: "A sandbox user types a name with a space before or after it, for example ' Blue Lamp ', and the item is called Blue Lamp."
+example: "A search for ' Blue Lamp ' with a space at each end returns nothing, because the space is part of the searched name. A search for Blue Lamp returns the item."
+recommendation: "A, because R3 already says matching is exact, and trimming is a rule the brief does not give."
+options:
+  - id: A
+    text: "Literal exact match: spaces count, so a padded name matches nothing."
+    pros: "Follows R3 as written. Small and testable."
+    cons: "A user who types a stray space finds nothing."
+  - id: B
+    text: "Trim leading and trailing spaces, then match exactly."
+    pros: "Forgiving of stray spaces."
+    cons: "A rule the brief does not give; it changes what counts as a match."
+  - id: C
+    text: "Treat a padded name as a blank name and return the list (D11)."
+    pros: "Reuses the blank-name path."
+    cons: "A stray space returns everything, which is a surprising result."
+raiser: product-manager
+blocks: false
+answer: "A. Reason: R3 says matching is exact, so a space is part of the name, and no rule in the brief adds trimming. Non-blocking: R3 already fixes the outcome; the next candidate may state the rule as an explicit check. Source: agent (product-manager, same-persona answer, raised at visit 2). Confidence: medium."
 round: 1
 ```
