@@ -1,6 +1,8 @@
 # Question log: sandbox-users-2435
 
-Candidate n=1. Visit 2. Raiser: product-manager. Answers are same-persona answers written by the agent PM (no grilling skill installed, no human PM available in this run). Each record below is one fenced yaml block; Mandate reads only those. The nine visit-1 records are carried forward unchanged. Record 10 was raised at visit 2 and does not block.
+Latest candidate n=2 (rival, drafted at visit 3). Candidate n=1 is unchanged. Visit 3. Raiser: product-manager. Answers are same-persona answers written by the agent PM (no grilling skill installed, no human PM available in this run). Each record below is one fenced yaml block; Mandate reads only those. Records 1 to 10 are carried forward unchanged from visit 2.
+
+No record was added at visit 3. The cap of 10 records per run is reached. The three visit-3 blockers (V3-1, V3-2, V3-3) are not question records. They are carried in the readiness report, eval section, and in the handoff blockers, and they need a person. See the report.
 
 Index (outside the fences; the records carry no ids). Report numbering is by topic:
 
