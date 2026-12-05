@@ -31,3 +31,19 @@
 - answer: A — Return every item, oldest first, same as the list.
 - round: 1
 - applies-to: 1
+
+## Q3 of 3 — What does the success measure count?
+
+- question: What should the success measure count, given it is now a pass or fail of the service's own test?
+- scenario: The success measure reads "Counted by: the tester (the actor); pass or fail of that test". That is an acceptance test of the service, not an action of the tester (R15), and the manifest says `lands_in: pm-notes` while the prose says the service's test results (H1).
+- example: Success: within 30 days of release, at least one tester or developer adds an item and finds it by part of its name; the PM records it in pm-notes. Kill: the build test fails, or search over 1,000 items takes 200 ms or more.
+- recommendation: A — keeps the brief's test as the kill and gives an actor-counted success with no new data flow; B leaves a material FAIL; C adds a flow the brief excludes.
+- options:
+  - A: Success is an actor outcome within 30 days, recorded in pm-notes; the build test stays the kill. Pros: meets R15; no new data flow. Cons: recorded by hand; the numbers are the PM's.
+  - B: Keep as is, as an accepted exception. Pros: no change. Cons: R15 stays FAIL; handover stays no.
+  - C: Add a usage count from the service. Pros: objective count. Cons: new data flow and logging the brief ruled out.
+- raiser: product-manager
+- blocks: false
+- answer: A — Success is an actor outcome within 30 days, recorded in pm-notes; the build test stays the kill.
+- round: 1
+- applies-to: 1
