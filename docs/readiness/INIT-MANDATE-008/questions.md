@@ -62,3 +62,18 @@
 - answer: A — Skip the rival; promote candidate 1. Pros: fastest; shared list matches the brief; nothing personal held. Cons: no comparison; shared-visibility cost unchallenged.
 - round: 2
 - applies-to: 1
+
+## Q5 of 5 — Which candidate do you promote?
+
+- question: Candidate 1 is the only candidate, handover yes, red team skipped (Q4). Promote it, or revise?
+- scenario: The facts require the promote question; promote is the PM's decision and `/write-prd` carries it out. Candidate 1 has zero material FAILs, zero Critical and a clean lint.
+- example: Candidate 1 is promoted. It is the only shape scored, and the red team was skipped by the PM (Q4).
+- recommendation: A — (1) candidate 1 is handover yes; (2) Q1, Q2 and Q3 are decisions D-05, D-06 and D-07 in it; (3) the red team was skipped through Q4. B leaves nothing to fix.
+- options:
+  - A: Promote candidate 1. Pros: all rows pass, answers folded in, no open question. Cons: only one shape scored; shared-visibility exposure accepted without a rival.
+  - B: Neither, revise. Pros: allows more changes. Cons: nothing left to fix; delays handover.
+- raiser: product-manager
+- blocks: false
+- answer: A — Promote candidate 1. Pros: all rows pass, answers folded in, no open question. Cons: only one shape scored; shared-visibility exposure accepted without a rival.
+- round: 2
+- applies-to: 1
