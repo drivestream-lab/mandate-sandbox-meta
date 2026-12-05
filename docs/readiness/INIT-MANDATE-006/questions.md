@@ -29,3 +29,18 @@
 - answer: A — the product-manager teammate chose A, agreeing with the recommendation. The brief rules out new storage and the outline's Q2 condition rules out added persistence, so B would add a second store and a person's notes flow for a sandbox item. The PRD must drop pm-notes from the success measure and seams, and name the operator as reader and actor in the data flow. The reading's loss at restart is already accepted in D-04; reopen only if A-03 shows restarts inside the window.
 - round: 1
 - applies-to: 1
+
+## Q3 of 4 — What counts as the user finding the item?
+
+- question: Which action counts as a sandbox user finding the item they want?
+- scenario: The success measure counts name searches that return at least one matching item. That counts what the product returned, not whether the user found the item they wanted: a match is not proof of a find. The outcome the measure names is "finds an item by name in one search call", so the counted thing has to be an action the user takes (R15, success-is-output).
+- example: A name search counts as a find when the same caller then reads one of the matched items. Success is finds out of all name searches, over the process lifetime.
+- recommendation: A — it counts an action the user takes after the match without asking for a judgement, and it measures the find the success line names. B adds a step users may skip, which would lower the rate for reasons unrelated to the search.
+- options:
+  - A: A find is a name search that returns a match, followed by the same caller reading one of the matched items. Pros: counts a user action after the match, so the item read is evidence the match was wanted. Cons: a new read-one-item path is in scope; linking the two calls needs per-caller tracking, which must stay identity-free (D-08).
+  - B: A find is the user confirming on the search response that the match is the item they wanted (yes or no). Pros: counts the user's own judgement directly. Cons: a new confirm step in the API; users can skip it, so the rate falls for reasons unrelated to the search; the kill threshold changes meaning.
+- raiser: product-manager
+- blocks: true
+- answer: B — a find is the user confirming on the search response that the match is the item they wanted (yes or no). The product-manager teammate chose B, disagreeing with the recommendation. A needs a second call and per-caller linking across the two calls, which breaks the no-new-storage rule and D-08, and the search response already carries the matched items, so A would undercount users who never call the read path. B's cost is that users may skip the confirm and pull the rate down for reasons unrelated to the search. The PRD must state that bias, restate D-02, D-03 and A-02 on the confirm rate, and check A-02 at release before the kill is trusted. The confirm counts only as a yes on a search that returned a match, and the spec must make that check without keeping per-search state.
+- round: 1
+- applies-to: 1
