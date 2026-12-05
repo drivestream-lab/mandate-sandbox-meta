@@ -4,8 +4,10 @@
 # Catch-all blocking (`* … blocking`) is rejected.
 # Thresholds are Mandate-only; generated CODEOWNERS omits them.
 
-docs/prd/ @drivestream-lab/platform-engineer blocking
-docs/outline/ @drivestream-lab/platform-engineer blocking
+docs/prd/ @mandate-test[bot] blocking
+docs/prd/ @drivestream-lab/platform-engineer advisory
+docs/outline/ @mandate-test[bot] blocking
+docs/outline/ @drivestream-lab/platform-engineer advisory
 docs/spec/ @drivestream-lab/platform-engineer blocking
 docs/incident/ @drivestream-lab/platform-engineer advisory
 .github/workflows/ @drivestream-lab/platform-engineer blocking
