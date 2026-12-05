@@ -1,6 +1,5 @@
 ---
 id: INIT-MANDATE-008
-candidate: 1
 supersedes:
 contract-version: 3
 skill: write-prd
@@ -13,7 +12,7 @@ lane: pm
 model: claude-sonnet-5-5
 ---
 
-# INIT-MANDATE-008 — Sandbox items catalogue (candidate 1)
+# INIT-MANDATE-008 — Sandbox items catalogue
 
 ## summary
 
@@ -23,6 +22,7 @@ model: claude-sonnet-5-5
 - Success: within 30 days of release, at least one tester or developer adds an item and finds it by part of its name; the PM records it in pm-notes (D-07). Kill: the build test fails (a tester cannot add three items and find one by part of its name in one request) or a search over 1,000 items takes 200 ms or more (D-04, D-07).
 - Adjacent PRDs: none; `supersedes`: none.
 - Open assumption: A-01, that a plain scan of 1,000 in-memory items meets 200 ms. Unchecked; confirmed at spike.
+- Promoted: the PM skipped the red team (D-08) and promoted this shape, the only one drafted (D-09).
 - Decided in readiness: duplicate names are allowed (D-05), blank search text returns all items (D-06), success is an actor outcome and the build test is the kill (D-07).
 
 ## intent
@@ -170,6 +170,8 @@ Data flows:
 | D-05 | The same name may be added twice (user-visible) | Allow duplicates as separate items; refuse duplicates; merge | Allow, separate ids | Repeated requests never fail and no rule is added beyond the brief; refusing needs case and space rules for little gain, merging hides data | Readiness, question "Can the same name be added twice?" |
 | D-06 | Blank search text returns all items (user-visible) | Return all; refuse as an error; return nothing | Return all | It follows from "name contains the text" and needs no extra error rule; refusing adds a rule, and an empty list would look like no match when no text was sent | Readiness, question "What does a search with blank text return?" |
 | D-07 | Success is an actor outcome within 30 days, recorded in pm-notes; the build test stays the kill (success) | Actor outcome in 30 days recorded in pm-notes; keep the test as success; add a usage count from the service | Actor outcome in 30 days, recorded in pm-notes; build test is the kill | Success must be an action of the tester or developer, not a pass of the service's own test; a usage count would add a data flow and logging the brief ruled out | Readiness, question "What does the success measure count?" |
+| D-08 | Skip the rival shape and red team (red-team-skip) | Skip the rival; draft a rival that keeps items per caller-chosen collection | Skip | The rival only hides items behind a caller-chosen name, which is not real privacy without sign-in, and adds a concept to a minimal sandbox; the shared list matches the brief and nothing personal is held | Readiness, question "Draft the rival, or promote without one?" |
+| D-09 | Promote this shape to the live PRD (promote) | Promote; revise again | Promote | The shape is handover yes with no material FAIL, answers Q1 to Q3 are folded in as D-05 to D-07, and the red team was skipped through D-08 | Promote, question "Which candidate do you promote?" |
 
 Challenge:
 
@@ -183,7 +185,7 @@ Challenge:
 | C6 | asked | Kill threshold: the build test fails or search takes 200 ms or more (D-04, D-07) |
 | C7 | asked | Success is an actor outcome within 30 days, lands in pm-notes (D-07, replacing D-04) |
 
-Confidence: D-01 to D-07 high (answered by the owner in outline and readiness). Low-cost to change: a different D-05 or D-06 changes REQ-03 or REQ-08 only. D-07's numbers (at least 1 person in 30 days) are the PM's own and can be raised once there is a usage baseline.
+Confidence: D-01 to D-09 high (answered by the owner in outline, readiness and promote). Low-cost to change: a different D-05 or D-06 changes REQ-03 or REQ-08 only. D-07's numbers (at least 1 person in 30 days) are the PM's own and can be raised once there is a usage baseline.
 
 ## seams
 
@@ -200,9 +202,9 @@ None. The two points the brief leaves open, duplicate names and blank search tex
 ```json
 {
   "id": "INIT-MANDATE-008",
-  "candidate": 1,
+  "candidate": null,
   "supersedes": null,
-  "read": ["brief", "docs/outline/INIT-MANDATE-008.md", "docs/readiness/INIT-MANDATE-008/questions.md", "docs/readiness/INIT-MANDATE-008/report.md", "config/service-catalog-drivestream-lab.yaml"],
+  "read": ["brief", "docs/outline/INIT-MANDATE-008.md", "docs/prd/INIT-MANDATE-008/1.md", "docs/readiness/INIT-MANDATE-008/questions.md", "docs/readiness/INIT-MANDATE-008/report.md", "config/service-catalog-drivestream-lab.yaml"],
   "outline_questions": ["Q1", "Q2", "Q3"],
   "ids": {
     "caps": [
@@ -275,11 +277,15 @@ None. The two points the brief leaves open, duplicate names and blank search tex
     {"id": "D-04", "kind": "success", "source_stage": "outline", "q": "Q3", "replaced_by": "D-07"},
     {"id": "D-05", "kind": "user-visible", "source_stage": "readiness", "q": "Q1"},
     {"id": "D-06", "kind": "user-visible", "source_stage": "readiness", "q": "Q2"},
-    {"id": "D-07", "kind": "success", "source_stage": "readiness", "q": "Q3"}
+    {"id": "D-07", "kind": "success", "source_stage": "readiness", "q": "Q3"},
+    {"id": "D-08", "kind": "red-team-skip", "source_stage": "readiness", "q": "Q4"},
+    {"id": "D-09", "kind": "promote", "source_stage": "promote", "q": "Q5"}
   ],
   "challenge": {"C1": "settled", "C2": "settled", "C3": "asked", "C4": "asked",
                 "C5": "settled", "C6": "asked", "C7": "asked"},
-  "promote": null,
-  "handoff": {"stage": "write-prd", "outcome": "pass", "next": "run-readiness"}
+  "promote": {"q": "Q5", "chosen_n": 1, "readiness_recommended": 1,
+              "why": "Mandate's policy: the skill's own recommendation (A); the delivery-authority policy answers every question with it",
+              "answers": []},
+  "handoff": {"stage": "write-prd", "outcome": "promoted", "next": "prd-pr-action"}
 }
 ```
