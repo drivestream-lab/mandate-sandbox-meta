@@ -44,3 +44,19 @@
 - answer: B — a find is the user confirming on the search response that the match is the item they wanted (yes or no). The product-manager teammate chose B, disagreeing with the recommendation. A needs a second call and per-caller linking across the two calls, which breaks the no-new-storage rule and D-08, and the search response already carries the matched items, so A would undercount users who never call the read path. B's cost is that users may skip the confirm and pull the rate down for reasons unrelated to the search. The PRD must state that bias, restate D-02, D-03 and A-02 on the confirm rate, and check A-02 at release before the kill is trusted. The confirm counts only as a yes on a search that returned a match, and the spec must make that check without keeping per-search state.
 - round: 1
 - applies-to: 1
+
+## Q4 of 4 — Which success and kill thresholds apply?
+
+- question: Which success and kill thresholds does INIT-MANDATE-006 use: the proposed 90% success and below 50% kill, the owner's own numbers, or no kill line?
+- scenario: The candidate's 90% success line and 50% kill line (D-02, D-03) are write-prd proposals, not the owner's decision. Success is an owner decision (ask: always). At release the kill line decides whether the shape is kept or stopped, and the confirm rate may read low for reasons unrelated to the search (A-04).
+- example: Success: 90% of name searches on /items end in a confirmed find over the process lifetime. The shape is killed if the rate is below 50% in the same window, once A-02 and A-04 are checked at release.
+- recommendation: A — it is the only option that keeps the kill falsifiable, and the confirm-rate bias is already named and checked at release. C leaves the kill question unanswered; B changes only the numbers, not the structure.
+- options:
+  - A: Keep the proposed line: 90% of name searches end in a confirmed find; kill below 50% in the same window; A-02 and A-04 checked at release before the kill is trusted. Pros: falsifiable kill now; matches the outline's kill question; bias named and checked. Cons: both numbers are a proposal, not the owner's; a 50% kill on a confirm rate that under-counts (A-04) could stop a working shape.
+  - B: The owner sets its own success and kill numbers, in its own words. Pros: the numbers are the owner's. Cons: the PRD is revised again; no numbers until the owner answers.
+  - C: No kill line for this initiative; measure only, no kill decision at release. Pros: avoids a kill number built on a biased measure. Cons: the outline's kill question stays unanswered; A-01 and D-03 do nothing; the initiative cannot end on its measure.
+- raiser: product-manager
+- blocks: true
+- answer: A — the product-manager teammate chose A, agreeing with the recommendation. A keeps the kill falsifiable now, which the outline asked for. The 90% and 50% lines are the numbers the outline already proposed, so the PRD keeps its structure. The confirm-rate bias (A-04) is named in the PRD, and the kill is not trusted until A-02 and A-04 are checked at release. Why not B: the numbers would have no source in the brief, outline or readiness record, so the PRD would be revised with no new information behind them. Why not C: without a kill line the initiative cannot end on its own measure; A-01 and D-03 would do nothing.
+- round: 1
+- applies-to: 1
