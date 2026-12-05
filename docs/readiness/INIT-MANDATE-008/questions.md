@@ -1,6 +1,6 @@
 # Questions — INIT-MANDATE-008
 
-## Q1 of 3 — Can the same name be added twice?
+## Q1 of 5 — Can the same name be added twice?
 
 - question: When a tester adds an item whose name already exists, what happens?
 - scenario: A tester repeats an add request, or two testers add "Blue mug". D-05 allows it, but its only reason is the brief's silence; what the tester sees in the list and in search changes with the answer.
@@ -16,7 +16,7 @@
 - round: 1
 - applies-to: 1
 
-## Q2 of 3 — What does a search with blank text return?
+## Q2 of 5 — What does a search with blank text return?
 
 - question: When a tester searches with blank text (nothing or only spaces), what is returned?
 - scenario: A tester submits a search with no text. D-06 returns every item, but the brief only says "no match returns an empty list", so the blank case was a guess made for the PM.
@@ -32,7 +32,7 @@
 - round: 1
 - applies-to: 1
 
-## Q3 of 3 — What does the success measure count?
+## Q3 of 5 — What does the success measure count?
 
 - question: What should the success measure count, given it is now a pass or fail of the service's own test?
 - scenario: The success measure reads "Counted by: the tester (the actor); pass or fail of that test". That is an acceptance test of the service, not an action of the tester (R15), and the manifest says `lands_in: pm-notes` while the prose says the service's test results (H1).
@@ -46,4 +46,19 @@
 - blocks: false
 - answer: A — Success is an actor outcome within 30 days, recorded in pm-notes; the build test stays the kill.
 - round: 1
+- applies-to: 1
+
+## Q4 of 5 — Draft the rival, or promote without one?
+
+- question: Candidate 1 is the only candidate and is handover yes. Draft a rival (candidate 2), or promote without one?
+- scenario: A lone ready candidate gets a red team before promotion. The rival would keep items per caller-chosen collection, removing the exposure that every item is visible to any other caller (D-02). Only the PM can skip it.
+- example: Red team skipped by the PM: the sandbox store holds no personal data and its shared visibility is accepted (D-02, D-03). Candidate 1 goes forward to promotion.
+- recommendation: A — the rival only hides items behind a caller-chosen name, which is not real privacy without sign-in, and adds a concept to a minimal sandbox; B adds scope for little gain.
+- options:
+  - A: Skip the rival; promote candidate 1. Pros: fastest; shared list matches the brief; nothing personal held. Cons: no comparison; shared-visibility cost unchallenged.
+  - B: Draft candidate 2 (per-collection items). Pros: removes the shared-visibility exposure. Cons: adds a collection concept the brief did not ask for; not real access control without sign-in; larger for a sandbox.
+- raiser: product-manager
+- blocks: false
+- answer: A — Skip the rival; promote candidate 1. Pros: fastest; shared list matches the brief; nothing personal held. Cons: no comparison; shared-visibility cost unchallenged.
+- round: 2
 - applies-to: 1
