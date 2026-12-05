@@ -15,3 +15,19 @@
 - answer: A — Allow duplicates, each its own item with its own id.
 - round: 1
 - applies-to: 1
+
+## Q2 of 3 — What does a search with blank text return?
+
+- question: When a tester searches with blank text (nothing or only spaces), what is returned?
+- scenario: A tester submits a search with no text. D-06 returns every item, but the brief only says "no match returns an empty list", so the blank case was a guess made for the PM.
+- example: A tester searches with only spaces. The service returns all items, oldest first, exactly as the list does.
+- recommendation: A — it follows from "name contains the text" and needs no extra error rule; B adds a refusal; C looks like no match when no text was sent.
+- options:
+  - A: Return every item, oldest first, same as the list. Pros: one predictable answer; no new rule. Cons: search and list overlap.
+  - B: Refuse with a message that the search text is blank. Pros: catches a forgotten text; realistic error case. Cons: adds an error rule the brief did not ask for.
+  - C: Return an empty list. Pros: no error path. Cons: looks like no match when no text was sent.
+- raiser: product-manager
+- blocks: false
+- answer: A — Return every item, oldest first, same as the list.
+- round: 1
+- applies-to: 1
