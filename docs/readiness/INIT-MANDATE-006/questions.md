@@ -14,3 +14,18 @@
 - answer: A — the product-manager teammate chose A, agreeing with the recommendation. The scaffold config (repos.mandate-sandbox-svc, enabled: true) names "one in-memory /items resource" for this repo, and nothing in the brief asks for a new list, so B would make the PRD define a response shape the brief never asks for. Confidence medium; the catalogue status should be corrected.
 - round: 1
 - applies-to: 1
+
+## Q2 of 4 — Who reads the count, and where is the reading recorded?
+
+- question: Where does the reading of the aggregate search counts go, and who may read it?
+- scenario: The success measure says the reading is recorded in pm-notes and the seams name the product manager as reader, but the declared data flow goes only to server-store with nobody reading through the API, and the actors list names no reader. A new data flow is a PM decision (data-flow, ask: always).
+- example: Aggregate name-search counts are read from the running /items process by the operator and are recorded nowhere else. No data leaves the service.
+- recommendation: A — under the brief's no-new-storage rule no extra flow is needed, and losing the reading at restart is already accepted in D-04. B only pays off if the PM needs the readings to outlive a restart.
+- options:
+  - A: The counts stay in the running service; the operator reads them from the process. Nothing is recorded in pm-notes. Pros: one declared flow, no person's notes, fits no-new-storage. Cons: reading is lost at restart unless copied; operator must be named as an actor.
+  - B: The PM records the reading in pm-notes; the PRD declares the PM as an actor and pm-notes as a flow to a person, with retention and basis. Pros: reading survives restarts. Cons: a second data flow; the PRD must say who may see it and how long it is kept.
+- raiser: product-manager
+- blocks: true
+- answer: A — the product-manager teammate chose A, agreeing with the recommendation. The brief rules out new storage and the outline's Q2 condition rules out added persistence, so B would add a second store and a person's notes flow for a sandbox item. The PRD must drop pm-notes from the success measure and seams, and name the operator as reader and actor in the data flow. The reading's loss at restart is already accepted in D-04; reopen only if A-03 shows restarts inside the window.
+- round: 1
+- applies-to: 1
