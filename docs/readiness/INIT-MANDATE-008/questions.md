@@ -1,0 +1,17 @@
+# Questions — INIT-MANDATE-008
+
+## Q1 of 3 — Can the same name be added twice?
+
+- question: When a tester adds an item whose name already exists, what happens?
+- scenario: A tester repeats an add request, or two testers add "Blue mug". D-05 allows it, but its only reason is the brief's silence; what the tester sees in the list and in search changes with the answer.
+- example: A tester adds 'Blue mug' twice. The service keeps two separate items with different ids; the list and a search for 'mug' show both, oldest first.
+- recommendation: A — smallest behaviour, adds no rule beyond the brief, keeps retries harmless; B needs case and space rules for little gain in a sandbox; C hides data.
+- options:
+  - A: Allow duplicates, each its own item with its own id. Pros: repeated requests never fail; no new rule. Cons: list and search can show identical rows, told apart only by id and time.
+  - B: Refuse a second item with the same name, with a message naming the name field. Pros: unique names, unambiguous search. Cons: a rule the brief did not ask for; retried adds fail; case and space rules needed.
+  - C: Merge into the existing item. Pros: no duplicate rows. Cons: silently hides the second add; description handling unclear.
+- raiser: product-manager
+- blocks: true
+- answer: A — Allow duplicates, each its own item with its own id.
+- round: 1
+- applies-to: 1
