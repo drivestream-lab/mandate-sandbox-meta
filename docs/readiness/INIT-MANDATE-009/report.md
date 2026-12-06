@@ -10,11 +10,11 @@ lane: pm
 model: claude-sonnet-5-5
 ---
 
-# Readiness — INIT-MANDATE-009 (round 1)
+# Readiness — INIT-MANDATE-009 (round 2)
 
 ## impact
 
-One candidate (1: post, list, find by tag). Lint clean. One material FAIL (R8), no Critical.
+One candidate (1: post, list, find by tag). Lint clean. No FAIL, no Critical. Handover **yes**. Q1 is folded as D-06. Red team skipped by the PM (Q2); promote chosen (Q3).
 
 ## grounding
 
@@ -22,7 +22,11 @@ Catalogue seam only: `mandate-sandbox-svc` owns the notes; no other service is a
 
 ## questions
 
-Q1 (non-blocking, answered A): A-01 is not shape-killing; confirm at the walk-through. Not yet folded into candidate 1. See `questions.md`.
+- Q1 (answered A): A-01 is not shape-killing; folded as D-06.
+- Q2 (answered A): skip the rival.
+- Q3 (answered A): promote candidate 1.
+
+See `questions.md`.
 
 ## eval
 
@@ -39,7 +43,7 @@ Q1 (non-blocking, answered A): A-01 is not shape-killing; confirm at the walk-th
 | R7 | PASS | nfr: all eight areas specified or "N/A" with why (Performance: "A practice service with a handful of testers") |
 | R7a | PASS | nfr Untrusted input: "handling is validated (length, count and form) (REQ-02, D-05)" |
 | R7b | PASS | nfr Data flow: "Visible to every tester who can reach the service. Kept until restart. Basis: not-personal" |
-| R8 | FAIL | A-01 "Confirm by: PM, release", evidence "assumed", manifest "kills_shape": true, "stage": "release" — kill assumption with no evidence confirmed after the gate (kill-assumption-after-gate). Fix is Q1 (answered A) |
+| R8 | PASS | A-01 manifest "kills_shape": false; "Not shape-killing."; D-06 source "readiness, Q1" |
 | R9 | PASS | OQ-01, OQ-02 each with owner, blocking, required-by, default |
 | R10 | PASS | non-goals: "Adjacent lines: none. `docs/prd/` holds no live PRD" |
 | R11 | PASS | REQ-01: "The note is kept. The reply gives its id, text, tags and the time it was posted." no route or storage named |
@@ -55,27 +59,27 @@ Q1 (non-blocking, answered A): A-01 is not shape-killing; confirm at the walk-th
 | V3 | PASS | no weak modal or vague word unbounded in REQ-01..09; "at least one" in REQ-06 is bounded by the cell |
 | V4 | PASS | success-measure "No new data flow in the service" agrees with nfr Data flow and manifest data_flows |
 | V5 | PASS | every cited CAP/REQ/J/D/OQ/A id exists; decisions Source column cites the outline stage as provenance only |
-| V6 | N/A | no red team run: candidate 1 is handover no, so no rival is named this round |
+| V6 | N/A | red team skipped through Q2; no rival drafted |
 | H1 | PASS | success.counted_by actor = REQ-01/REQ-06 count what the tester posts and finds; exposure, data flow, input all hold |
 
-Material FAILs: 1 (R8). Critical: 0. Lint: clean. Handover: **no**.
-
-Handover is no only because of R8, which the answered Q1 settles once folded in. The rest of the candidate is ready: every REQ is observable, negative paths are covered, and the success measure counts tester actions.
+Material FAILs: 0. Critical: 0. Lint: clean. Handover: **yes**.
+Red team: skipped. Q2 answered A, "Skip the rival and promote candidate 1."
 
 ### Recommendation
 
-`revise` — `/write-prd` revise candidate 1:
-1. Candidate 1 fails R8: A-01 is a kill assumption with evidence assumed and confirm-by release.
-2. Q1 is answered A and is not yet a decision in candidate 1 (A-01 still kills_shape true): set kills_shape false, confirm by the PM at the next walk-through, and record the decision with source_stage readiness, q Q1.
+`promote` candidate 1:
+1. Candidate 1 is handover yes: R1-R15, V1-V6 and H1 all PASS, lint clean.
+2. Candidate 1 folds Q1 as D-06, so A-01 is no longer a kill assumption (R8) and no blocking question is open.
+3. Candidate 1 is undone by removing the feature; nothing persists (D-03).
 
-No red team this round: it runs only for a handover-yes candidate.
+The PM chose A in Q3 ("Promote candidate 1."), agreeing with the recommendation.
 
 ## manifest
 
 ```json
 {
  "id": "INIT-MANDATE-009",
- "round": 1,
+ "round": 2,
  "read": [
   "docs/prd/INIT-MANDATE-009/1.md",
   "config/service-catalog-drivestream-lab.yaml"
@@ -83,7 +87,7 @@ No red team this round: it runs only for a handover-yes candidate.
  "candidates": [
   {
    "n": 1,
-   "handover": "no",
+   "handover": "yes",
    "rows": {
     "R1": {
      "verdict": "PASS",
@@ -130,8 +134,8 @@ No red team this round: it runs only for a handover-yes candidate.
      "material": true
     },
     "R8": {
-     "verdict": "FAIL",
-     "quote": "A-01 \"Confirm by: PM, release\", evidence \"assumed\", manifest \"kills_shape\": true, \"stage\": \"release\" \u2014 kill assumption with no evidence confirmed after the gate (kill-assumption-after-gate). Fix is Q1 (answered A)",
+     "verdict": "PASS",
+     "quote": "A-01 manifest \"kills_shape\": false; assumptions: \"Not shape-killing.\" Confirm by \"PM, at the next walk-through (release)\"; D-06 \"readiness, Q1\"",
      "material": true
     },
     "R9": {
@@ -196,7 +200,7 @@ No red team this round: it runs only for a handover-yes candidate.
     "V6": {
      "verdict": "N/A",
      "severity": "none",
-     "quote": "no red team run: candidate 1 is handover no, so no rival is named this round"
+     "quote": "red team skipped through Q2; no rival drafted"
     },
     "H1": {
      "verdict": "PASS",
@@ -233,26 +237,40 @@ No red team this round: it runs only for a handover-yes candidate.
    "pending_decisions": []
   }
  ],
- "red_team": null,
+ "red_team": {
+  "verdict": "SKIP"
+ },
  "recommend": {
-  "action": "revise",
+  "action": "promote",
   "n": 1,
   "reasons": [
    {
     "id": "1",
-    "text": "candidate 1 fails R8: A-01 is a kill assumption with evidence assumed and confirm-by release"
+    "text": "candidate 1 is handover yes: R1-R15, V1-V6 and H1 all PASS, lint clean"
    },
    {
     "id": "2",
-    "text": "Q1 is answered A and is not yet a decision in candidate 1 (A-01 still kills_shape true)"
+    "text": "candidate 1 folds Q1 as D-06, so A-01 is no longer a kill assumption (R8) and no blocking question is open"
+   },
+   {
+    "id": "3",
+    "text": "candidate 1 is undone by removing the feature; nothing persists (D-03)"
    }
   ]
  },
- "promote_decision": null,
- "red_team_skip": null,
+ "promote_decision": {
+  "q": "Q3",
+  "chosen_n": 1,
+  "why": "Promote candidate 1.",
+  "answers": []
+ },
+ "red_team_skip": {
+  "q": "Q2",
+  "why": "Skip the rival and promote candidate 1."
+ },
  "handoff": {
   "stage": "run-readiness",
-  "outcome": "findings",
+  "outcome": "pass",
   "next": "write-prd"
  }
 }

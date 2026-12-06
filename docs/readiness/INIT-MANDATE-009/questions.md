@@ -30,3 +30,18 @@
 - answer: A — Skip the rival and promote candidate 1.
 - round: 2
 - applies-to: 1
+
+## Q3 of 3 — Which candidate do you promote?
+
+- question: Which candidate do you promote?
+- scenario: Candidate 1 is the only candidate, handover yes, and the rival was skipped (Q2). Promotion is the PM's decision.
+- example: "Promote candidate 1: it does the job in the brief, every REQ is observable, and being wrong is cheap because nothing persists."
+- recommendation: A — candidate 1 passes every row with a clean lint, A-01 is folded as D-06 with no blocking question open, and removing the feature leaves nothing behind.
+- options:
+  - A: Promote candidate 1. Pros: every row passes; Q1 folded (D-06); matches the brief. Cons: shared visibility never compared with a private shape.
+  - B: Neither, revise. Pros: room to change shape. Cons: nothing blocks handover; costs a round.
+- raiser: product-manager
+- blocks: false
+- answer: A — Promote candidate 1.
+- round: 2
+- applies-to: 1
