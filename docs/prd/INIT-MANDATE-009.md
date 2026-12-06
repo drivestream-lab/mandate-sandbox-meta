@@ -8,10 +8,9 @@ repo: drivestream-lab/mandate-sandbox-meta
 role: product-manager
 lane: pm
 model: claude-sonnet-5-5
-candidate: 1
 ---
 
-# INIT-MANDATE-009 — Sandbox notes: leave a note, find it again by tag (candidate 1: post, list, find by tag)
+# INIT-MANDATE-009 — Sandbox notes: leave a note, find it again by tag
 
 ## summary
 
@@ -140,6 +139,8 @@ No new boundary. One repo (`mandate-sandbox-svc`), no new external service, no s
 | D-04 | What counts as success and failure | A every tester succeeds, failed if fewer than half, counted by hand; B failed if any miss; C number set later | A | Keeps the brief's target and adds the missing failure line | outline, "What counts as success, and when do we call it failed?" (Q4) |
 | D-05 | How note text and tags are checked | Validate length, count and form and refuse bad posts; accept anything | Validate and refuse | The brief sets the limits (280 characters, three tags, lowercase words); refusing keeps lists clean | write-prd (follows the brief's limits; no new owner choice) |
 | D-06 | How assumption A-01 is confirmed | A not shape-killing: if fewer than half succeed the feature is removed, confirmed at the walk-through; B kill assumption with a paper-list spike before the build; C kill assumption confirmed at the prd gate by judgment | A | The harm of being wrong is low and undoing it leaves nothing behind (nothing persists, D-03); a spike or an evidence-free judgment call costs more than the risk it removes | readiness, "How is the kill assumption A-01 confirmed?" (Q1) |
+| D-07 | Whether to test a rival shape before promotion | A skip the rival and promote; B draft a private-to-poster rival | A | D-02 already weighed private notes and rejected them for needing identity the brief rules out; the harm of being wrong is low and nothing persists | readiness, "Draft the rival, or promote without one?" (Q2) |
+| D-08 | Which candidate is promoted | A promote the post, list, find-by-tag shape; B revise instead | A | It does the job in the brief, every REQ is observable, lint is clean, and being wrong is cheap because nothing persists (D-03) | promote, "Which candidate do you promote?" (Q3) |
 
 Challenge (carried from the outline):
 
@@ -170,9 +171,9 @@ Challenge (carried from the outline):
 ```json
 {
   "id": "INIT-MANDATE-009",
-  "candidate": 1,
+  "candidate": null,
   "supersedes": null,
-  "read": ["docs/outline/INIT-MANDATE-009.md", "config/service-catalog-drivestream-lab.yaml"],
+  "read": ["docs/outline/INIT-MANDATE-009.md", "docs/prd/INIT-MANDATE-009/1.md", "docs/readiness/INIT-MANDATE-009/report.md", "docs/readiness/INIT-MANDATE-009/questions.md", "config/service-catalog-drivestream-lab.yaml"],
   "outline_questions": ["Q1", "Q2", "Q3", "Q4"],
   "ids": {
     "caps": [
@@ -240,10 +241,12 @@ Challenge (carried from the outline):
     {"id": "D-03", "kind": "data-flow", "source_stage": "outline", "q": "Q3"},
     {"id": "D-04", "kind": "success", "source_stage": "outline", "q": "Q4"},
     {"id": "D-05", "kind": "scope", "source_stage": "write-prd"},
-    {"id": "D-06", "kind": "success", "source_stage": "readiness", "q": "Q1"}
+    {"id": "D-06", "kind": "success", "source_stage": "readiness", "q": "Q1"},
+    {"id": "D-07", "kind": "red-team-skip", "source_stage": "readiness", "q": "Q2"},
+    {"id": "D-08", "kind": "promote", "source_stage": "promote", "q": "Q3"}
   ],
   "challenge": {"C1": "settled", "C2": "settled", "C3": "asked", "C4": "asked", "C5": "settled", "C6": "asked", "C7": "asked"},
-  "promote": null,
-  "handoff": {"stage": "write-prd", "outcome": "pass", "next": "run-readiness"}
+  "promote": {"q": "Q3", "chosen_n": 1, "readiness_recommended": 1, "why": "Promote candidate 1.", "answers": []},
+  "handoff": {"stage": "write-prd", "outcome": "promoted", "next": "prd-pr-action"}
 }
 ```
