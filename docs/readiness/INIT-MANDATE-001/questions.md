@@ -14,6 +14,6 @@ options:
     cons: a larger first release
 raiser: product-manager
 blocks: true
-answer: ""
-round: 1
+answer: "A"
+round: 2
 ```
