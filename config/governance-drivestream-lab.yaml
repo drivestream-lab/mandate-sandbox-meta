@@ -41,3 +41,5 @@ policy:
 project_board:
   enabled: true
   name: Mandate sandbox
+  number: 8
+  url: https://github.com/orgs/drivestream-lab/projects/8

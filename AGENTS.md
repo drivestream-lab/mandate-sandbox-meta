@@ -7,7 +7,7 @@ PM workspace for **drivestream-lab** (`mandate-sandbox-meta`).
 
 Installed under **`.harness/skills/<skill>/`** (hub) mirrored to **`.agents/skills/`** and **`.claude/skills/`**:
 
-- Prayog PM bundle @ **v3.0.0-rc.6**: `/write-outline`, `/write-prd`, `/run-readiness`, `/triage-item`, `/sign-gate`, `/check-stale`, `/eval-skill`, `/review-learnings`, `/sync-tickets`, `/commit-workspace`, `/open-draft-pr`
+- Prayog PM bundle @ **v3.0.0-rc.7**: `/write-outline`, `/write-prd`, `/run-readiness`, `/triage-item`, `/sign-gate`, `/check-stale`, `/eval-skill`, `/review-learnings`, `/commit-workspace`, `/open-pr`, `/sync-board`
 - Walk: `/write-outline` → `/write-prd` → `/run-readiness` (PM, in a fresh chat; it asks the promote question) → `/write-prd` promote → `/sign-gate`. `/ground-prd` is on the service repo.
 - Daily kinds: `/triage-item` then the kind graph (spike does not merge)
 
@@ -26,10 +26,10 @@ Re-sync after clone: `launchpad apply-harness --meta --apply`
 When asked “what next?”, read the pinned workflow and the current PR. Do not
 mutate git or GitHub unless the user authorizes it.
 
-PM content skills only change the local workspace. Branch / commit / PR /
-issue / merge happen via `/commit-workspace`, `/open-draft-pr` (ready PR), `/sync-tickets`.
-PRD leaves `develop` at **initiative closure**. Last `/sign-gate` on a touched
-repo drops walk-time papers. There is no `/purge`.
+PM content skills only change the local workspace. Branch, commit, pull
+request, board and merge happen through the forge skills prayog-skills names
+(`prayog-skills/docs/guide.md`); every skill ends with its `Next:` line.
+Anyone can re-check a step or gate the agent says passed: guide § Checking a step.
 <!-- launchpad:harness-end -->
 
 ## Repository truth
