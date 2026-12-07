@@ -1,3 +1,3 @@
 # Readiness INIT-MANDATE-001
 
-verdict needs-input. red-team: rival shape named
+verdict findings. red-team: rival shape named
