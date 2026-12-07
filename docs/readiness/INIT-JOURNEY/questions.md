@@ -13,5 +13,5 @@ options:
     cons: the contract opens ready pull requests and refuses a draft
 raiser: product-manager
 blocks: true
-answer: "A, leave it ready"
+answer: ""
 round: 1
