@@ -4,7 +4,6 @@ skill: write-prd
 skill-version: 3.0.0-rc.6
 role: product-manager
 lane: pm
-candidate: 2
 ---
 
 # INIT-MANDATE-002
@@ -79,6 +78,7 @@ History lists.
 | PDC-02 | INIT-FX-000 history line | reverse in part | one name only | outline: adjacent line |
 | PDC-03 | Shared device | accept | the browser owns the list | outline: shared device |
 | PDC-04 | Waiting bound | 10 s | spec would guess | readiness: waiting bound |
+| PDC-05 | Promote candidate 1 | candidate 1 is the live PRD | the PM's answer to the promote question | promote: Q2 |
 
 ## seams
 Web owns the field; API owns the count.
@@ -92,7 +92,7 @@ Web owns the field; API owns the count.
 ```json
 {
   "id": "INIT-MANDATE-002",
-  "candidate": 2,
+  "candidate": null,
   "supersedes": null,
   "read": [
     "docs/outline/INIT-MANDATE-002.md",
@@ -243,6 +243,12 @@ Web owns the field; API owns the count.
       "source_stage": "readiness",
       "q": "Q1",
       "kind": "user-visible"
+    },
+    {
+      "id": "PDC-05",
+      "kind": "promote",
+      "source_stage": "promote",
+      "q": "Q2"
     }
   ],
   "challenge": {
@@ -265,8 +271,22 @@ Web owns the field; API owns the count.
   ],
   "handoff": {
     "stage": "write-prd",
-    "outcome": "pass",
-    "next": "run-readiness"
+    "outcome": "promoted",
+    "next": "prd-pr-action",
+    "forge": {
+      "title": "prd: INIT-MANDATE-002",
+      "body-from": "docs/prd/INIT-MANDATE-002.md",
+      "includable": [
+        "docs/prd/INIT-MANDATE-002.md"
+      ]
+    }
+  },
+  "promote": {
+    "q": "Q2",
+    "chosen_n": 1,
+    "readiness_recommended": 1,
+    "why": "candidate 1, because the shared screen must stay clean",
+    "answers": []
   }
 }
 ```
