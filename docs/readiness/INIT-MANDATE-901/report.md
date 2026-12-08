@@ -10,17 +10,15 @@ lane: pm
 model: claude-haiku-5-5
 ---
 
-# Readiness — INIT-MANDATE-901 (round 4)
+# Readiness — INIT-MANDATE-901 (round 5)
 
 ## impact
 
-Two candidates for one job: an on-call platform engineer confirms, in one request without host access, which build of `mandate-sandbox-svc` is running. Candidate 1 (`docs/prd/INIT-MANDATE-901/1.md`) keeps the per-deploy note in `pm-notes`. Candidate 2 (`docs/prd/INIT-MANDATE-901/2.md`, the rival drafted from the round-3 red team) keeps the same reply and records each confirmation in the team's deploy record instead. The Senior Product Manager and the Product Manager answered every open product question this round (Q4 to Q6, folded in as PDC-09, PDC-10 and PDC-11), and the answers are conditional on ASM-03 being confirmed before the PRD gate.
-
-Candidate 1 is handover **yes**: no material FAIL and no Critical; V5 is should-fix only. Candidate 2 is handover **no**: R6 fails because its contract CTR-01 lists people as consumers, and R9 fails because its open-questions say "None" while its own decisions still read "the PM has not decided it". Candidate 2 has not yet folded Q4 to Q6 into its text, so the next step is a revise of the latest candidate, not a promote.
+Two candidates for one job: an on-call platform engineer confirms, in one request without host access, which build of `mandate-sandbox-svc` is running. Candidate 1 (`docs/prd/INIT-MANDATE-901/1.md`) keeps the per-deploy note in `pm-notes`. Candidate 2 (`docs/prd/INIT-MANDATE-901/2.md`, the rival) keeps the same reply and records each confirmation in the team's deploy record instead. The Senior Product Manager answered the round-5 escalation (Q7, MAN-393) with **A**: accept candidate 1 and promote it to the PRD gate, with its only failing row V5 recorded as an accepted should-fix risk. Candidate 2 is not promoted: its contract CTR-01 cannot name a real owner or second system until ASM-03 is supplied by a person.
 
 ## grounding
 
-Catalogue seams only. `mandate-sandbox-svc` is in `config/service-catalog-drivestream-lab.yaml` (status `planned`, teams `mandate-sandbox-devs`, `mandate-pe`). Adjacent live PRD read: `docs/prd/INIT-MANDATE-009.md` line 52, "The service has no sign-in beyond what exists", which both candidates keep (their `adjacent` line, effect `stands`). Line 47 of the same PRD keeps the walk-through's count in `pm-notes`, which is why the note is not a new boundary. Nothing as-built is mapped.
+Catalogue seams only. `mandate-sandbox-svc` is in `config/service-catalog-drivestream-lab.yaml` (status `planned`, teams `mandate-sandbox-devs`, `mandate-pe`). The deploy record is not in the catalogue. Adjacent live PRD read: `docs/prd/INIT-MANDATE-009.md` line 52, "The service has no sign-in beyond what exists", which both candidates keep (their `adjacent` line, effect `stands`). Line 47 of the same PRD keeps the walk-through's count in `pm-notes`, which is why the note is not a new boundary. Nothing as-built is mapped.
 
 ## questions
 
@@ -29,17 +27,18 @@ Catalogue seams only. `mandate-sandbox-svc` is in `config/service-catalog-drives
 | Q1 | Does a refused reply for a missing commit or version count as a failed deploy? | true | A: counts as failed under PDC-03; REQ-02 and PDC-05 stay as written. | candidate 1 PDC-06 |
 | Q2 | What does the per-deploy `pm-notes` note hold, who sees it, how long is it kept? | false | A: build name, version, commit, deploy date and a yes or no; Product Manager only; deleted when the window closes; no engineer's name. | candidate 1 PDC-07, PDC-08 |
 | Q3 | Draft the rival, or promote without one? (red-team skip) | true | A: draft the rival as candidate 2, with the Senior PM's condition (MAN-385): state who can read the deploy record and show it is no wider than the Product Manager only. | candidate 2; no `red_team_skip` |
-| Q4 | Where does the success count land? | true | A: one entry per confirmation in the deploy record (CTR-01), counted by hand by the Product Manager, no `pm-notes` note; conditional on ASM-03 (MAN-388). | candidate 2 PDC-09, not yet folded in |
-| Q5 | What does each deploy-record entry hold, and how long is it kept? | true | A: build name, version, commit, deploy date and a yes or no; no engineer's name; deleted when the window closes; conditional on ASM-03 (MAN-389). | candidate 2 PDC-10, not yet folded in |
-| Q6 | Who may read the deploy-record entries? | true | A: Product Manager only; conditional on ASM-03 at the PRD gate; if the record cannot restrict reads to one role, the rival fails and returns to the PM, not to B or C (MAN-390). | candidate 2 PDC-11, not yet folded in |
+| Q4 | Where does the success count land? | true | A: one entry per confirmation in the deploy record (CTR-01), counted by hand by the Product Manager, no `pm-notes` note; conditional on ASM-03 (MAN-388). | candidate 2 PDC-09 |
+| Q5 | What does each deploy-record entry hold, and how long is it kept? | true | A: build name, version, commit, deploy date and a yes or no; no engineer's name; deleted when the window closes; conditional on ASM-03 (MAN-389). | candidate 2 PDC-10 |
+| Q6 | Who may read the deploy-record entries? | true | A: Product Manager only; conditional on ASM-03 at the PRD gate; if the record cannot restrict reads to one role, the rival fails and returns to the PM, not to B or C (MAN-390). | candidate 2 PDC-11 |
+| Q7 | Escalate INIT-MANDATE-901 at the PRD loop cap (round 5) (`prd-escalation`) | true | A: accept. Promote candidate 1 now; V5 recorded as an accepted risk. The Q3 rival test is dropped for now; candidate 2 stays unpromoted (MAN-393). | `escalation` in the manifest; candidate 1 promoted |
 
-Pending decisions: none. Q4 to Q6 are answered; candidate 2 still reads "the PM has not decided it" for PDC-09, PDC-10 and PDC-11, and `write-prd` revise must fold them in.
+Pending decisions: none. Q4 to Q6 are folded into candidate 2 (PDC-09 to PDC-11 now cite the answers, and R9 passes). Q7 is answered and recorded in `questions.md` and in the manifest `escalation` field.
 
 ## eval
 
 ### Candidate 1 — `docs/prd/INIT-MANDATE-901/1.md`
 
-`prd_lint.py`: PASS (no findings). Scored blind from the file, with id and quote.
+`prd_lint.py`: PASS (no findings). Not edited since the round-4 judgement (last changed in `cc25fcd`), so its rows are unchanged. Scored blind from the file, with id and quote.
 
 #### R rows (delivery bar)
 
@@ -84,13 +83,13 @@ Pending decisions: none. Q4 to Q6 are answered; candidate 2 still reads "the PM 
 
 - Material FAILs: 0.
 - Critical: 0.
-- Should-fix: 1 (V5).
+- Should-fix: 1 (V5), accepted at the escalation (Q7).
 - Lint: clean.
 - **Handover: yes.**
 
 ### Candidate 2 — `docs/prd/INIT-MANDATE-901/2.md` (the rival)
 
-`prd_lint.py`: PASS (no findings). Scored blind from the file, with id and quote.
+`prd_lint.py`: PASS (no findings). Scored blind from the file, with id and quote. Round-5 changes: Q4 to Q6 folded into PDC-09 to PDC-11 and the open-questions section; the CTR-01 and seams rows are unchanged.
 
 #### R rows (delivery bar)
 
@@ -101,16 +100,16 @@ Pending decisions: none. Q4 to Q6 are answered; candidate 2 still reads "the PM 
 | R3 | yes | PASS | REQ-07: "The engineer is told the entry was not recorded. No partial or blank entry is written." (evidence `unit`) |
 | R4 | yes | PASS | "waiting is N/A for CAP-01, CAP-02 and CAP-03 (each reply and each entry is immediate, with no waiting state)"; CAP-03 error, empty, unavailable, partial and unauthorized covered by REQ-07 |
 | R5 | yes | PASS | "Product Manager (not in the brief): reads the deploy record's entries for the window and is their only reader (PDC-11)." |
-| R6 | yes | FAIL | CTR-01 consumer column: "Platform engineer on call (writes one entry per deploy); Product Manager (reads the entries for the window)". The contract's consumers are people, which R6 does not allow: "a person … is not a contract (that is a data flow or internal)" |
+| R6 | yes | FAIL | CTR-01 provider "team deploy record (owner to be confirmed, ASM-03)"; consumer "The deploy record's entry intake, the system the on-call confirmation is written through". The consumer is the provider's own intake, a service with itself, which R6 does not accept as a contract; the entry is written by a person; and the destination is cross-repo (PDC-10, `to: other-repo`), so it needs a real contract |
 | R7 | yes | PASS | "Performance: N/A. The reply reads values fixed at build time; the brief sets no speed target." |
 | R7a | yes | PASS | "Untrusted input: the on-call engineer's yes or no … so it is validated: only yes or no is accepted, and any other value is refused (REQ-07)" |
 | R7b | yes | PASS | "Data flow: one flow beyond the reply itself. Per deploy, one entry in the deploy record holds the build name, version, commit, deploy date and a yes or no. The Product Manager is its only reader." |
 | R8 | yes | PASS | ASM-01 kill-shaped, evidence "none", confirm by `mandate-sandbox-devs`, at the prd gate; ASM-03 kill-shaped, evidence "none", confirm by the deploy-record owner, at the prd gate; ASM-02 not kill-shaped |
-| R9 | yes | FAIL | open-questions: "None that would make the spec guess a user-visible outcome." while PDC-09, PDC-10 and PDC-11 read "the PM has not decided it, and readiness asks it" (a guess-point with no OPQ-* id) |
+| R9 | yes | PASS | open-questions: "None that would make the spec guess a user-visible outcome. The route and field names belong to the spec, as for INIT-MANDATE-009." |
 | R10 | yes | PASS | "Adjacent lines: `docs/prd/INIT-MANDATE-009.md` shares the service. Its line \"no sign-in beyond what exists\" stands" |
 | R11 | yes | PASS | REQ-01: "One reply gives the service name, version and git commit of that build"; route and field names left to the spec |
 | R12 | yes | PASS | "Anyone who can reach `mandate-sandbox-svc` (not in the brief)" |
-| R13 | no | PASS | "mandate-sandbox-svc" catalogue seam (config/service-catalog-drivestream-lab.yaml) |
+| R13 | no | FAIL | seams table: "Deploy-record owner (not named in the service catalogue) \| to be confirmed (ASM-03)"; CAP-03 "Enter each on-call confirmation once in the deploy record" has no catalogue service. Not material: the owner is a person's fact (ASM-03), not a missing service that changes the reply |
 | R14 | yes | PASS | "\| CAP-03 \| Enter each on-call confirmation once in the deploy record \| JRN-01 \|"; JRN-01 and JRN-02 defined |
 | R15 | yes | PASS | "Counted: each deploy's confirmation, made by the on-call engineer … entered in the deploy record (REQ-06)"; threshold, window and destination (CTR-01) agree with nfr |
 
@@ -122,7 +121,7 @@ Pending decisions: none. Q4 to Q6 are answered; candidate 2 still reads "the PM 
 | V2 | critical | PASS | "The caller reaches the reply with no sign-in and no new access rule (PDC-02)"; INIT-MANDATE-009 line 52 "no sign-in beyond what exists" stands. `supersedes`: none |
 | V3 | should-fix | PASS | "partial (CAP-01): some values set, some missing" bounded by "Refuse as a whole, as in REQ-02" |
 | V4 | critical | PASS | success-measure: "The service keeps no count"; nfr Reliability: "keeps no state (REQ-03)" |
-| V5 | should-fix | FAIL | decisions Source column: PDC-09 "red-team: … readiness asks it"; PDC-10 "red-team: … readiness asks it"; PDC-11 "red-team: … readiness asks it" (walk-time paper `readiness` cited in prose) |
+| V5 | should-fix | PASS | PDC-09 Source: "PM answer, \"Where does the success count land?\""; PDC-10 and PDC-11 cite the PM's answers the same way; no walk-time paper is cited |
 | V6 | should-fix | PASS | "Rival difference: each confirmation is entered once in the team's existing deploy record … No per-deploy note is kept in `pm-notes`." It removes the `pm-notes` data flow and its PM-only exposure (PDC-07, PDC-08) and keeps the job |
 
 #### H1 (manifest honesty)
@@ -133,38 +132,39 @@ Pending decisions: none. Q4 to Q6 are answered; candidate 2 still reads "the PM 
 
 #### Counts
 
-- Material FAILs: 2 (R6, R9).
+- Material FAILs: 1 (R6).
 - Critical: 0.
-- Should-fix: 1 (V5).
+- Should-fix: 0.
+- Non-material FAILs: 1 (R13).
 - Lint: clean.
-- **Handover: no** (zero material FAIL is not met).
+- **Handover: no** (R6 is a material FAIL).
 
 ### Comparison
 
 | | Candidate 1 | Candidate 2 (rival) |
 |---|---|---|
 | Handover | yes | no |
-| Material FAILs | 0 | 2 (R6 contract consumers are people; R9 open-questions) |
+| Material FAILs | 0 | 1 (R6: CTR-01 provider and consumer are the same record's intake, a person writes the entry) |
 | Critical | 0 | 0 |
-| Should-fix | 1 (V5) | 1 (V5) |
+| Should-fix | 1 (V5, accepted at Q7) | 0 |
+| Non-material FAILs | 0 | 1 (R13: deploy-record owner not in the catalogue) |
 | Lint | clean | clean |
 | Where the count lands | `pm-notes` note per deploy (PDC-07) | deploy record entry per deploy (CTR-01, PDC-09 answered A) |
 | Readers of the note or entry | Product Manager only (PDC-08) | Product Manager only (PDC-11 answered A, conditional on ASM-03) |
-| Open kill assumptions | ASM-01 | ASM-01, ASM-03 (conditional on Q4 to Q6) |
+| Open kill assumptions | ASM-01 | ASM-01, ASM-03 (the deploy-record owner has not confirmed it) |
 
 ### Recommendation
 
-`revise` of candidate 2 (latest n=2), with the Q4 to Q6 answers folded in and the R6 and R9 rows fixed. Candidate 1 is not promoted this round.
+`promote` of candidate 1 (n=1). The Senior Product Manager's answer to the escalation (Q7, A) is accept: promote candidate 1 now and record V5 as an accepted risk. The promote follows the choice; candidate 2 is not promoted.
 
-1. Candidate 2 is handover **no**: R6 (CTR-01's consumers are people) and R9 (open-questions say "None" while PDC-09 to PDC-11 are written as undecided) are material FAILs.
-2. Q4, Q5 and Q6 are answered (PDC-09 A, PDC-10 A, PDC-11 A), but candidate 2 does not fold them in yet. The facts give `revise` before `promote`, so no promote question is asked this round.
-3. Candidate 1 is handover **yes** alone; its only failing row is V5 (should-fix). It remains available for promote once candidate 2 is revised and judged.
-4. V5 fails on both candidates (the Source column cites `readiness` or `outline`); `write-prd` strips those citations when it revises.
-5. ASM-03 is the condition on Q4, Q5 and Q6 (the deploy record restricts reads to the PM, drops entries at window close, adds no engineer's name). If it fails at the PRD gate, candidate 2 falls back to the PM rather than to B or C.
+1. Q7 (MAN-393) answered **A**: accept, promote candidate 1 to the PRD gate, V5 recorded as an accepted risk. The Senior PM reasoned that the rival's blocking fact (ASM-03) is a domain fact no revise round or outline reshape can supply, which departs from the upstream recommendation.
+2. Candidate 1 is handover **yes**: zero material FAILs, zero Critical, clean lint. Its only failing row is V5 (should-fix), listed in the escalation as an accepted risk.
+3. Candidate 2 is handover **no**: R6 (material FAIL) — CTR-01's consumer is the provider's own intake, and the owner is unnamed (ASM-03). No revise round can fix that; a person must supply it. It is not promoted.
+4. The Q3 rival test (MAN-385) is dropped for now, as the Senior PM decided in Q7. The red-team verdict RIVAL stays in this report (`red-team-lost`).
 
 ## red-team
 
-Run in round 3 on candidate 1 (the only handover-yes candidate, PM had not decided to skip). Kept in this report per `red-team-lost`. Verdict **RIVAL**, answered in Q3 (MAN-385): draft the rival as candidate 2.
+Run in round 3 on candidate 1 (the only handover-yes candidate, PM had not decided to skip). Kept in this report per `red-team-lost`. Verdict **RIVAL**, answered in Q3 (MAN-385): draft the rival as candidate 2. Candidate 2 was not promoted at the round-5 escalation (Q7).
 
 1. **Why** — if this job did not exist, what happens? On-call engineers keep logging into the host to confirm the running build. Assumed: the brief says so; no one has observed it.
 2. **Simplicity** — the smaller job: on-call reads the commit the deploy pipeline recorded. Insufficient: it shows what was deployed, not what is running (PDC-01 option C).
@@ -177,13 +177,21 @@ Run in round 3 on candidate 1 (the only handover-yes candidate, PM had not decid
 
 ```json
 {
-  "id": "INIT-MANDATE-901", "round": 4,
+  "id": "INIT-MANDATE-901", "round": 5,
   "history": [
     {"round": 1, "action": "revise", "failed": ["R5", "R7b", "R9", "R11", "V1", "V3", "V4", "V5", "H1"]},
     {"round": 2, "action": "revise", "failed": ["R4", "V5"]},
-    {"round": 3, "action": "draft-rival", "failed": ["V5"]}
+    {"round": 3, "action": "draft-rival", "failed": ["V5"]},
+    {"round": 4, "action": "revise", "failed": ["R6", "R9", "V5"]}
   ],
-  "escalation": null,
+  "escalation": {
+    "q": "Q7",
+    "choice": "accept",
+    "why": "Senior Product Manager (MAN-393): candidate 1 is handover yes; the rival's blocking fact (ASM-03, the deploy-record owner and read restriction) is a domain fact no revise round or outline reshape can supply. Departs from the upstream recommendation: an outline reshape would not clear V5 and would not name the deploy-record owner.",
+    "accepted": [
+      {"n": 1, "row": "V5", "severity": "should-fix", "risk": "PDC-01, PDC-03 and PDC-06 cite the outline and readiness papers in the Source column. Nothing built changes; the decision trail is less traceable."}
+    ]
+  },
   "read": [
     "docs/prd/INIT-MANDATE-901/1.md",
     "docs/prd/INIT-MANDATE-901/2.md",
@@ -242,23 +250,23 @@ Run in round 3 on candidate 1 (the only handover-yes candidate, PM had not decid
       "R3":  {"verdict": "PASS", "material": true, "quote": "The engineer is told the entry was not recorded. No partial or blank entry is written."},
       "R4":  {"verdict": "PASS", "material": true, "quote": "waiting is N/A for CAP-01, CAP-02 and CAP-03 (each reply and each entry is immediate, with no waiting state)"},
       "R5":  {"verdict": "PASS", "material": true, "quote": "Product Manager (not in the brief): reads the deploy record's entries for the window and is their only reader (PDC-11)."},
-      "R6":  {"verdict": "FAIL", "material": true, "quote": "CTR-01 consumer: Platform engineer on call (writes one entry per deploy); Product Manager (reads the entries for the window)"},
+      "R6":  {"verdict": "FAIL", "material": true, "quote": "CTR-01 provider \"team deploy record (owner to be confirmed, ASM-03)\"; consumer \"The deploy record's entry intake, the system the on-call confirmation is written through\""},
       "R7":  {"verdict": "PASS", "material": true, "quote": "Performance: N/A. The reply reads values fixed at build time; the brief sets no speed target."},
       "R7a": {"verdict": "PASS", "material": true, "quote": "so it is validated: only yes or no is accepted, and any other value is refused (REQ-07)"},
       "R7b": {"verdict": "PASS", "material": true, "quote": "Per deploy, one entry in the deploy record holds the build name, version, commit, deploy date and a yes or no. The Product Manager is its only reader."},
       "R8":  {"verdict": "PASS", "material": true, "quote": "ASM-03 … confirm by the deploy-record owner, at the prd gate | open"},
-      "R9":  {"verdict": "FAIL", "material": true, "quote": "None that would make the spec guess a user-visible outcome. (while PDC-09, PDC-10, PDC-11 read \"the PM has not decided it, and readiness asks it\")"},
+      "R9":  {"verdict": "PASS", "material": true, "quote": "None that would make the spec guess a user-visible outcome. The route and field names belong to the spec"},
       "R10": {"verdict": "PASS", "material": true, "quote": "Its line \"no sign-in beyond what exists\" stands"},
       "R11": {"verdict": "PASS", "material": true, "quote": "One reply gives the service name, version and git commit of that build"},
       "R12": {"verdict": "PASS", "material": true, "quote": "Anyone who can reach `mandate-sandbox-svc` (not in the brief)"},
-      "R13": {"verdict": "PASS", "material": false, "quote": "mandate-sandbox-svc catalogue seam (config/service-catalog-drivestream-lab.yaml)"},
+      "R13": {"verdict": "FAIL", "material": false, "quote": "Deploy-record owner (not named in the service catalogue) | to be confirmed (ASM-03)"},
       "R14": {"verdict": "PASS", "material": true, "quote": "| CAP-03 | Enter each on-call confirmation once in the deploy record | JRN-01 |"},
       "R15": {"verdict": "PASS", "material": true, "quote": "Counted: each deploy's confirmation, made by the on-call engineer in one request without host access and entered in the deploy record"},
       "V1":  {"verdict": "PASS", "severity": "none", "quote": "The reply is a refusal that names which value is missing. It shows no empty value."},
       "V2":  {"verdict": "PASS", "severity": "none", "quote": "The caller reaches the reply with no sign-in and no new access rule (PDC-02); INIT-MANDATE-009 line 52 stands"},
       "V3":  {"verdict": "PASS", "severity": "none", "quote": "partial (CAP-01): some values set, some missing; Refuse as a whole, as in REQ-02"},
       "V4":  {"verdict": "PASS", "severity": "none", "quote": "The service keeps no count."},
-      "V5":  {"verdict": "FAIL", "severity": "should-fix", "quote": "PDC-09, PDC-10, PDC-11 Source: red-team …; the PM has not decided it, and readiness asks it"},
+      "V5":  {"verdict": "PASS", "severity": "none", "quote": "PDC-09 Source: \"PM answer, \\\"Where does the success count land?\\\"\""},
       "V6":  {"verdict": "PASS", "severity": "none", "quote": "Rival difference: … No per-deploy note is kept in `pm-notes`."},
       "H1":  {"verdict": "PASS", "severity": "none", "quote": "adjacent INIT-MANDATE-009 stands (REQ-05); exposures PDC-02 and PDC-11; data_flows PDC-10; untrusted_input PDC-10; counted_by actor; ASM-01 and ASM-03 kills_shape and evidence none"}
     },
@@ -275,27 +283,18 @@ Run in round 3 on candidate 1 (the only handover-yes candidate, PM had not decid
     "input_checks": [
       {"input": "the on-call engineer's yes or no", "holds": true, "prose_id": "REQ-07", "quote": "only yes or no is accepted, and any other value is refused (REQ-07)"}
     ],
-    "pending_decisions": [
-      {"n": 2, "decision": "PDC-09", "q": "Q4"},
-      {"n": 2, "decision": "PDC-10", "q": "Q5"},
-      {"n": 2, "decision": "PDC-11", "q": "Q6"}
-    ]}
+    "pending_decisions": []}
   ],
-  "red_team": {"verdict": "RIVAL", "rival_shape": "same reply on the service; each on-call confirmation recorded once in the team's deploy record (candidate 2, CTR-01), counted by the Product Manager, with no per-deploy note in pm-notes", "same_job": true, "assumption": "the existing deploy record can hold a per-deploy yes or no without a PM-kept note, and can restrict reads to the Product Manager (ASM-03, evidence none; conditional answers on Q4 to Q6)", "removes_cost": "the per-deploy pm-notes data flow and its PM-only exposure (PDC-07, PDC-08)"},
-  "recommend": {"action": "revise", "n": 2, "reasons": [
-    {"id": "1", "text": "candidate 2 is handover no: R6 (CTR-01 consumers are people) and R9 (open-questions say None while PDC-09 to PDC-11 are written as undecided) are material FAILs"},
-    {"id": "2", "text": "Q4, Q5 and Q6 are answered (PDC-09 A, PDC-10 A, PDC-11 A) but candidate 2 does not yet fold them in, so the facts give revise before promote"},
-    {"id": "3", "text": "candidate 1 is handover yes alone; its only failing row is V5 (should-fix), so it remains available for promote once candidate 2 is revised and judged"},
-    {"id": "4", "text": "V5 fails on both candidates: the Source columns cite readiness or outline; write-prd strips those citations when it revises"},
-    {"id": "5", "text": "ASM-03 is the condition on Q4, Q5 and Q6; if it fails at the PRD gate, candidate 2 falls back to the PM and is not moved to B or C"}
+  "red_team": {"verdict": "RIVAL", "rival_shape": "same reply on the service; each on-call confirmation recorded once in the team's deploy record (candidate 2, CTR-01), counted by the Product Manager, with no per-deploy note in pm-notes", "same_job": true, "assumption": "the existing deploy record can hold a per-deploy yes or no without a PM-kept note, and can restrict reads to the Product Manager (ASM-03, evidence none)", "removes_cost": "the per-deploy pm-notes data flow and its PM-only exposure (PDC-07, PDC-08)"},
+  "recommend": {"action": "promote", "n": 1, "reasons": [
+    {"id": "1", "text": "Q7 (MAN-393) answered A by the Senior Product Manager: accept, promote candidate 1 now, V5 recorded as an accepted risk"},
+    {"id": "2", "text": "candidate 1 is handover yes: zero material FAILs, zero Critical, clean lint; its only failing row is V5 (should-fix)"},
+    {"id": "3", "text": "candidate 2 is handover no: R6 (CTR-01 consumer is the provider's own intake; owner unnamed, ASM-03) is a material FAIL that no revise round can fix; it is not promoted"},
+    {"id": "4", "text": "the Q3 rival test (MAN-385) is dropped for now, as the Senior PM decided in Q7; candidate 2 keeps its RIVAL verdict in this report"}
   ]},
-  "pending_decisions": [
-    {"n": 2, "decision": "PDC-09", "q": "Q4"},
-    {"n": 2, "decision": "PDC-10", "q": "Q5"},
-    {"n": 2, "decision": "PDC-11", "q": "Q6"}
-  ],
-  "promote_decision": null,
+  "pending_decisions": [],
+  "promote_decision": {"q": "Q7", "chosen_n": 1, "why": "Answer: A. Accept candidate 1 and promote it to the PRD gate, with V5 recorded as an accepted risk. The rival's blocking fact (ASM-03) is a domain fact no revise round or outline reshape can supply.", "answers": []},
   "red_team_skip": null,
-  "handoff": {"stage": "run-readiness", "outcome": "findings", "next": "write-prd"}
+  "handoff": {"stage": "run-readiness", "outcome": "pass", "next": "write-prd"}
 }
 ```

@@ -107,3 +107,22 @@
 - round: 4
 - applies-to: 2
 - changes_prd: true
+
+## Q7 of 7 — Escalate INIT-MANDATE-901 at the PRD loop cap (round 5)
+
+- question: The readiness loop for INIT-MANDATE-901 is at its cap (round 5 of loop.max-rounds 5). The facts would send it round again (revise of candidate 2), so the Product Reviewer does not loop. Your choice decides the next step.
+- scenario: Candidate 1 (docs/prd/INIT-MANDATE-901/1.md) is handover yes; its only failing row is V5, should-fix. Candidate 2 (docs/prd/INIT-MANDATE-901/2.md, the rival) is handover no. Write-prd folded Q4 to Q6 into it in the last visit, but its contract CTR-01 cannot pass R6 (below): the deploy record it writes to has no named owner or service in the catalogue, so no revise round can write a real contract for it. Only you can choose how the loop ends.
+- example: Upstream: /write-outline names the owner and the system of the team's deploy record in the outline and the catalogue, so CTR-01 can name two real systems; V5 citations are not carried into the next PRD. The round count restarts from this outline.
+- recommendation: C — V5 has failed in five rounds, and R6 and R13 both trace to a deploy record that no one owns or lists, which a revise round cannot fix. Options A and B leave that cause in place.
+- options:
+  - A: accept: promote candidate 1 now; V5 is recorded as an accepted risk (citations of outline and readiness papers in the Source column; no effect on what is built). Pros: The gate sees a handover-yes candidate now. Cons: The rival test you asked for (Q3, MAN-385) is dropped; the per-deploy pm-notes note PDC-07 (its data flow) is accepted untested; candidate 2 is not promoted.
+  - B: extend once: one more write-prd round (round 6) to strip V5 from candidate 1 and give CTR-01 a real second system or boundary. Pros: The count is falling (candidate 2: 3 failing rows in round 4, 2 in round 5); the rival test is kept. Cons: The owner and system of the deploy record are unnamed, so the same R6 gap is likely to return; this is the last extension.
+  - C: upstream: reshape the outline with /write-outline to name the deploy record's owner and system (or drop the second-repo destination); round count restarts. Pros: Fixes the cause of R6 and R13; V5 is cleared in the same pass. Cons: A full outline cycle before the prd gate; the rival's test is delayed.
+  - D: stop: stop as scoped and let the PM split the item (for example, ship candidate 1's read-only reply alone). Pros: No more loop rounds. Cons: No decided scope for the deploy-record part; the deploy-record assumption (ASM-03) stays open.
+- raiser: product-manager
+- blocks: true
+- kind: prd-escalation
+- answer: A — accept. The Senior Product Manager (MAN-393): "Answer: A. Accept candidate 1 and promote it to the PRD gate, with V5 recorded as an accepted risk." Reason: candidate 1 is handover yes; the rival's blocking fact (ASM-03, the deploy-record owner and read restriction) is a domain fact no revise round or outline reshape can supply. This departs from the upstream recommendation: an outline reshape would not clear V5 and would not name the deploy-record owner. The Q3 rival test (MAN-385) is dropped for now; candidate 2 stays unpromoted.
+- round: 5
+- applies-to: 1
+- changes_prd: false
