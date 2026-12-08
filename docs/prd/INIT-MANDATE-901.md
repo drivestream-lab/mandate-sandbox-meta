@@ -8,21 +8,21 @@ repo: drivestream-lab/mandate-sandbox-meta
 role: product-manager
 lane: pm
 model: claude-haiku-5-5
-candidate: 1
 ---
 
-# INIT-MANDATE-901 — Candidate 1: confirm the running build of mandate-sandbox-svc
+# INIT-MANDATE-901 — Confirm the running build of mandate-sandbox-svc
 
 ## summary
 
 - Job: an on-call platform engineer confirms, in one request and without host access, which build of `mandate-sandbox-svc` is running.
-- Shape: a read-only reply on the service that gives its name, version and git commit (PDC-01). Chosen because only the running service can say which build it runs, and the existing health check stays unchanged.
+- Shape: a read-only reply on the service that gives its name, version and git commit (PDC-01). A missing commit or version is a refused reply that names the missing value, never a blank field (PDC-05).
 - Who can read it: anyone who can reach the service today, as the brief's access rule has it (PDC-02). No sign-in is added.
-- A missing commit or version is a refused reply that names the missing value, never a blank field (PDC-05).
-- Success: every deploy in its first 30 days is confirmed by the on-call engineer in one request without host access (PDC-04). Failed if any deploy in that window gets a refused reply naming a missing commit or version (PDC-03, restated by PDC-06).
-- Data kept: a per-deploy note in `pm-notes` holds the build name, version, commit, deploy date and a yes or no, visible to the Product Manager only, deleted when the 30-day window closes, with no engineer's name (PDC-07). The service stores nothing.
+- Failed: any deploy in its first 30 days whose reply is a refusal naming a missing commit or version (PDC-03, PDC-06). Success: every deploy in that window confirmed by the on-call engineer in one request without host access (PDC-04).
+- Data kept: a per-deploy note in `pm-notes` holds the build name, version, commit, deploy date and a yes or no, is visible to the Product Manager only, is deleted when the window closes, and holds no engineer's name (PDC-07, PDC-08). The service stores nothing.
 - Adjacent changes: none. INIT-MANDATE-009's line "no sign-in beyond what exists" stands. `supersedes`: none.
-- Open assumptions: ASM-01, that the build can carry its commit and version (kill assumption, confirmed by the build team before the PRD gate); ASM-02, that on-call engineers can reach the service without host access (assumed).
+- Red-team verdict RIVAL (round 3): a shape that records each confirmation in the team's deploy record was drafted, not promoted, and its test dropped at the loop cap (PDC-09, PDC-10). The `pm-notes` note is accepted untested (ASM-03).
+- Accepted risk (PDC-10): the Source column of PDC-01, PDC-03 and PDC-06 cites the outline and readiness papers; nothing built changes, and the decision trail is less traceable.
+- Open assumptions: ASM-01, that the build can carry its commit and version (kill assumption, confirmed by `mandate-sandbox-devs` at the prd gate); ASM-02, that on-call engineers can reach the service without host access (confirmed by the PM at release); ASM-03, that a deploy record could replace the `pm-notes` note (confirmed by the PM at spike).
 
 ## intent
 
@@ -132,6 +132,7 @@ No new boundary. One repo (`mandate-sandbox-svc`), no new external service, and 
 |---|---|---|---|---|---|---|
 | ASM-01 | The build of `mandate-sandbox-svc` can carry its git commit and version at build time (the kill assumption; nobody has checked it). | none (a checkable fact; the build team checks it) | REQ-01, REQ-02 | The reply cannot report a commit. The PM is asked again whether to take the deploy-record shape (PDC-01, option C) or stop. Kill-shaped. | `mandate-sandbox-devs`, at the prd gate | open |
 | ASM-02 | On-call engineers can reach `mandate-sandbox-svc` from where they confirm a deploy, so the one-request check needs no host access (the brief's success line depends on it). | assumed (nobody has observed it; only a deploy can show it) | REQ-01, REQ-05 | The success measure fails at the first deploy that needs host access (PDC-04). Not shape-killing. | PM, at release | open |
+| ASM-03 | The team's deploy record can hold a per-deploy yes or no, so the `pm-notes` note (PDC-07) is not needed. This is the red-team's assumption for the rival shape; its test was dropped at the loop cap (PDC-10). | none (a checkable fact nobody checked) | none (PDC-07 rests on it untested) | The `pm-notes` note stands as chosen in PDC-07. Not shape-killing. | PM, at spike | open |
 
 ## decisions
 
@@ -145,6 +146,9 @@ No new boundary. One repo (`mandate-sandbox-svc`), no new external service, and 
 | PDC-06 | Whether a refused reply counts as a failed deploy | A a refused reply naming a missing commit or version counts as failed under PDC-03; B a blank field counts as failed; C a refused reply is not counted | A | The refusal is the observable form of the gap PDC-03 counts; under PDC-05 an empty answer never happens, so the kill line could not fire without A | readiness, "When a build has no commit or version, does a refused reply count as a failed deploy?" |
 | PDC-07 | What the per-deploy note in `pm-notes` holds, who sees it, and how long it is kept | A build name, version, commit, deploy date and a yes or no; the Product Manager only; deleted when the 30-day window closes; B the same plus the confirming engineer's name, kept for the life of the initiative; C no per-deploy note, one total at the end | A | Keeps only what the success count reads, for only as long as the window runs; a name would make the basis personal and keep it longer than the measure needs | readiness, "What does the per-deploy success note in pm-notes hold, who sees it, and how long is it kept?" |
 | PDC-08 | Who can see the per-deploy note in `pm-notes` | A the Product Manager only; B the Product Manager and the on-call team; C no per-deploy note | A | Only the success count reads the note, and only the Product Manager keeps it; the on-call team has no need to read a note that holds no name | readiness, "What does the per-deploy success note in pm-notes hold, who sees it, and how long is it kept?" |
+| PDC-09 | Whether to draft a rival shape before promote | A draft a rival: a deploy-record shape, no `pm-notes` note, the PM counts from the record; B promote without one; C strip the outline citations, then promote | A | Red-team verdict RIVAL (round 3): the `pm-notes` note is one more data flow and PM-only exposure, and the rival was the only check on whether it is needed. The Senior PM's condition (MAN-385): the rival must show its record is no wider than the Product Manager only. The rival was drafted and not promoted; its test is dropped at PDC-10 | readiness, "Draft the rival, or promote without one?" (kind red-team-skip) |
+| PDC-10 | What happens at the PRD loop cap (round 5) | A accept: promote the chosen shape now, V5 recorded as an accepted risk; B extend once; C reshape the outline, round count restarts; D stop and split the item | A | Senior PM (MAN-393): the chosen shape is handover yes; the rival's blocking fact (ASM-03, the deploy-record owner and read restriction) is a domain fact no revise round or outline reshape can supply. Accepted risk: V5 (should-fix), the Source column cites the outline and readiness papers; no effect on what is built. The rival test is dropped and the `pm-notes` note is accepted untested (ASM-03) | readiness, "Escalate INIT-MANDATE-901 at the PRD loop cap (round 5)" (kind prd-escalation) |
+| PDC-11 | Which candidate is promoted to the PRD gate | A candidate 1, the read-only reply with the `pm-notes` note; B the rival shape | A | Readiness recommended promote of candidate 1, handover yes; the PM chose it (PDC-10) | promote, the PM's named candidate 1 |
 
 Challenge:
 
@@ -175,10 +179,13 @@ None that would make the spec guess a user-visible outcome. The route and field 
 
 ```json
 {
-  "id": "INIT-MANDATE-901", "candidate": 1, "supersedes": null,
+  "id": "INIT-MANDATE-901", "candidate": null, "supersedes": null,
   "read": [
     "prayog-skills/skills/write-prd/SKILL.md",
     "prayog-skills/skills/write-prd/references/prd-schema.md",
+    "prayog-skills/references/manifest-core.md",
+    "prayog-skills/references/next-step.md",
+    "prayog-skills/delivery-contract.yaml",
     "docs/outline/INIT-MANDATE-901.md",
     "docs/prd/INIT-MANDATE-901/1.md",
     "docs/readiness/INIT-MANDATE-901/questions.md",
@@ -239,7 +246,9 @@ None that would make the spec guess a user-visible outcome. The route and field 
     {"id": "ASM-01", "evidence": "none", "kills_shape": true, "dependent_reqs": ["REQ-01", "REQ-02"],
      "confirm_by": {"who": "mandate-sandbox-devs", "stage": "prd-gate"}, "status": "open"},
     {"id": "ASM-02", "evidence": "assumed", "kills_shape": false, "dependent_reqs": ["REQ-01", "REQ-05"],
-     "confirm_by": {"who": "PM", "stage": "release"}, "status": "open"}
+     "confirm_by": {"who": "PM", "stage": "release"}, "status": "open"},
+    {"id": "ASM-03", "evidence": "none", "kills_shape": false, "dependent_reqs": [],
+     "confirm_by": {"who": "PM", "stage": "spike"}, "status": "open"}
   ],
   "decisions": [
     {"id": "PDC-01", "kind": "shape", "source_stage": "outline", "q": "Q1"},
@@ -249,11 +258,18 @@ None that would make the spec guess a user-visible outcome. The route and field 
     {"id": "PDC-05", "kind": "user-visible", "source_stage": "write-prd"},
     {"id": "PDC-06", "kind": "success", "source_stage": "readiness", "q": "Q1"},
     {"id": "PDC-07", "kind": "data-flow", "source_stage": "readiness", "q": "Q2"},
-    {"id": "PDC-08", "kind": "exposure", "source_stage": "readiness", "q": "Q2"}
+    {"id": "PDC-08", "kind": "exposure", "source_stage": "readiness", "q": "Q2"},
+    {"id": "PDC-09", "kind": "red-team-skip", "source_stage": "readiness", "q": "Q3"},
+    {"id": "PDC-10", "kind": "prd-escalation", "source_stage": "readiness", "q": "Q7"},
+    {"id": "PDC-11", "kind": "promote", "source_stage": "promote"}
   ],
   "challenge": {"C1": "settled", "C2": "settled", "C3": "asked", "C4": "asked",
                 "C5": "settled", "C6": "asked", "C7": "asked"},
-  "promote": null,
-  "handoff": {"stage": "write-prd", "outcome": "pass", "next": "run-readiness"}
+  "promote": {"q": "Q7", "chosen_n": 1, "readiness_recommended": 1,
+              "why": "Answer: A. Accept candidate 1 and promote it to the PRD gate, with V5 recorded as an accepted risk. The rival's blocking fact (ASM-03) is a domain fact no revise round or outline reshape can supply.",
+              "answers": []},
+  "handoff": {"stage": "write-prd", "outcome": "promoted", "next": "prd-pr-action",
+              "forge": {"title": "prd: INIT-MANDATE-901", "body-from": "docs/prd/INIT-MANDATE-901.md",
+                        "includable": ["docs/prd/INIT-MANDATE-901.md", "docs/readiness/INIT-MANDATE-901/report.md", "docs/readiness/INIT-MANDATE-901/questions.md"]}}
 }
 ```
