@@ -53,3 +53,57 @@
 - round: 3
 - applies-to: 2
 - changes_prd: false
+
+## Q4 of 6 — Where does the success count land?
+
+- question: Candidate 2 (`docs/prd/INIT-MANDATE-901/2.md`) counts each deploy's on-call confirmation in the team's existing deploy record, contract CTR-01 (the deploy record), not in a per-deploy note in `pm-notes`. Where the success count lands is product decision PDC-09 (count location), which the Product Manager has not made; candidate 2 marks it "the PM has not decided it, and readiness asks it".
+- scenario: The count's threshold and window stay as success measure PDC-04 (every deploy in 30 days) and kill line PDC-03 (any refused reply naming a missing value) set them. Only the location changes. Candidate 2 is the rival that tests whether a PM-kept `pm-notes` note is needed at all, the per-deploy note whose data flow is PDC-07 (the per-deploy note's data flow). Until this is answered, candidate 2's handover is no, and the rival cannot be promoted or revised on this point.
+- example: "Each on-call confirmation for a deploy in its first 30 days is entered once in the team's deploy record, as a yes or no with the build name, version, commit and deploy date. The Product Manager counts the window's entries by hand. No per-deploy note is kept in pm-notes."
+- recommendation: A — A runs the rival's test that the Senior Product Manager's condition on Q3 (MAN-385) asked for; B accepts the `pm-notes` cost untested and C changes the measure. Who may read the record (PDC-11 (who may read the entries)) and what it holds (PDC-10 (what the entry holds)) are settled by the next two questions.
+- options:
+  - A: Each confirmation is one entry in the team's deploy record (CTR-01), counted by the Product Manager from those entries. No `pm-notes` note.. Pros: Tests whether the per-deploy note is needed before the gate. Removes the `pm-notes` data flow (PDC-07 (note data flow)) and its exposure (PDC-08 (who may see the note)).. Cons: The deploy record holding a yes or no is unverified (ASM-03 (deploy-record assumption), evidence none). Adds a cross-repo destination whose owner is not yet named..
+  - B: Keep the per-deploy `pm-notes` note, as candidate 1 does (PDC-07 (note data flow)).. Pros: Known shape; candidate 1 already scores handover yes with it. Nothing new to verify.. Cons: Candidate 2 then tests nothing new. The `pm-notes` data flow and PM-only exposure stay accepted without a tested alternative..
+  - C: One total at the end of the window, no per-deploy record.. Pros: Nothing kept per deploy.. Cons: Cannot show which deploy failed, so kill line PDC-03 (any refused reply naming a missing value) cannot be counted per deploy. It also changes the measure, so it is a success decision of its own..
+- raiser: product-manager
+- blocks: true
+- kind: success
+- answer: A — each on-call confirmation is one entry in the team's deploy record (CTR-01), counted by hand by the Product Manager, with no pm-notes note; conditional on ASM-03 (deploy-record assumption: PM-only reads, entries dropped at window close) being confirmed before the PRD gate (Senior Product Manager, MAN-388).
+- round: 4
+- applies-to: 2
+- changes_prd: true
+
+## Q5 of 6 — What does each deploy-record entry hold, and how long is it kept?
+
+- question: Q4 (MAN-388) is answered A: each on-call confirmation is one entry in the team's deploy record, contract CTR-01 (the deploy record), counted by hand by the Product Manager, with no `pm-notes` note. Candidate 2 (`docs/prd/INIT-MANDATE-901/2.md`) still marks product decision PDC-10 (what the entry holds, and how long it is kept) as "the PM has not decided it, and readiness asks it".
+- scenario: The entry's fields and retention are a data-flow decision. Q2 (PDC-07 (the per-deploy note's data flow)) settled the same fields for the `pm-notes` note. The entry is a different store, so the PM must confirm the fields and the retention for the deploy record rather than inherit them. Whether a yes or no in the record counts as personal data depends on the record adding no author field (ASM-03 (deploy-record assumption)). Until this is answered, candidate 2's handover is no.
+- example: "Each deploy's entry in the team's deploy record holds the build name, version, commit, deploy date and a yes or no. It holds no engineer's name, is visible to the Product Manager only, and is deleted when the 30-day window closes."
+- recommendation: A — A keeps the fields the success count reads and nothing personal, for the window only; B adds a name the measure does not need, and C loses the link to the build being confirmed.
+- options:
+  - A: Each entry holds the build name, version, commit, deploy date and a yes or no. No engineer's name. Deleted when the 30-day window closes.. Pros: Same fields as the note PDC-07 (note data flow) that the PM already chose. Not personal data. Shortest retention.. Cons: A disputed confirmation cannot be traced to the engineer who gave it..
+  - B: A yes or no plus the confirming engineer's name, same fields, kept for the life of the initiative.. Pros: A disputed confirmation can be traced to its engineer.. Cons: Names a person, so the basis becomes personal data. Keeps the entry longer than the success count needs..
+  - C: The yes or no and deploy date only, with no build name, version or commit. Deleted when the 30-day window closes.. Pros: Smallest entry: no build identity is kept in the record.. Cons: A yes cannot be tied to the build it confirmed, so the per-deploy count cannot be checked against the commit (PDC-03 (kill line))..
+- raiser: product-manager
+- blocks: true
+- kind: data-flow
+- answer: A — each deploy-record entry holds the build name, version, commit, deploy date and a yes or no; no engineer's name; deleted when the 30-day window closes; conditional on ASM-03 (deploy-record assumption: no author field added by the record) being confirmed before the PRD gate (Senior Product Manager, MAN-389).
+- round: 4
+- applies-to: 2
+- changes_prd: true
+
+## Q6 of 6 — Who may read the deploy-record entries?
+
+- question: Q4 (MAN-388) is answered A: each on-call confirmation is one entry in the team's deploy record, contract CTR-01 (the deploy record), counted by hand by the Product Manager. Q5 (MAN-389) is answered A: each entry holds the build name, version, commit, deploy date and a yes or no, with no engineer's name, and is deleted when the 30-day window closes. Candidate 2 (`docs/prd/INIT-MANDATE-901/2.md`) still marks product decision PDC-11 (who may read the entries) as "the PM has not decided it, and readiness asks it".
+- scenario: Readers of the entries are an exposure decision. The Senior Product Manager's condition on Q3 (MAN-385) asked candidate 2 to show the record is no wider than the Product Manager only (PDC-08 (who may see the per-deploy note), the `pm-notes` equivalent). That condition is recorded as the rival's assumption, not as the PM's decision. Whether the record can restrict reads to one role is ASM-03 (deploy-record assumption), which is still unverified. Until this is answered, candidate 2's handover is no.
+- example: "The deploy record's entries for each deploy in the 30-day window are readable by the Product Manager only. The record restricts reads to that one role and deletes the entries when the window closes."
+- recommendation: A — A is the only option that meets the Senior Product Manager's Q3 condition (MAN-385) and matches the note's readers already decided under PDC-08 (who may see the per-deploy note); B and C widen the exposure the condition set.
+- options:
+  - A: The Product Manager only.. Pros: Matches the note PDC-08 (who may see the per-deploy note) that the PM already chose. Meets the Senior PM's Q3 condition. Least exposure.. Cons: The record must restrict reads to one role, which is unverified (ASM-03). The on-call team cannot check its own confirmations..
+  - B: The Product Manager and the on-call team.. Pros: On-call can check its own confirmations. Easier to dispute an entry.. Cons: Wider than PDC-08 allows for the note, and wider than the Q3 condition. The on-call team does not need to read the count..
+  - C: Anyone with access to the deploy record.. Pros: No restriction to build or verify.. Cons: Breaks the Q3 condition and PDC-08. The entries become readable to anyone the record admits..
+- raiser: product-manager
+- blocks: true
+- kind: exposure
+- answer: A — the Product Manager only may read the deploy-record entries; conditional on ASM-03 (deploy-record assumption: the record restricts reads to one role) being confirmed at the PRD gate; if the record cannot restrict reads to one role the rival fails and returns to the PM, not to B or C (Senior Product Manager, MAN-390).
+- round: 4
+- applies-to: 2
+- changes_prd: true
