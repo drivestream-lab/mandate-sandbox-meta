@@ -35,3 +35,21 @@
 - round: 1
 - applies-to: 1
 - changes_prd: true
+
+## Q3 of 3 — Draft the rival, or promote without one?
+
+- question: Candidate 1 of INIT-MANDATE-901 (docs/prd/INIT-MANDATE-901/1.md) is the only candidate and is handover yes: no material FAIL, no Critical; V5 is should-fix only. Should a rival be drafted before the candidate goes to promote?
+- scenario: Round 3. The red team named a rival that keeps the read-only reply and drops the per-deploy note in `pm-notes`, so the success count comes from the team's existing deploy record (its removes_cost: PDC-07 (the note's data flow) and PDC-08 (who may see it)). Only the PM can decide whether testing that shape is worth one more round before the prd gate.
+- example: Draft candidate 2 as the rival: keep the read-only reply; each on-call confirmation is recorded in the team's existing deploy record; no per-deploy note is kept in `pm-notes`; the PM counts from that record.
+- recommendation: A — The candidate's one extra data flow is a PM-kept note of five fields for 30 days, and the rival is the only check on whether the success count needs it. Drafting costs one round; B and C accept that cost untested.
+- options:
+  - A: Draft the rival as candidate 2: same reply, no `pm-notes` note, count from the deploy record.. Pros: Tests whether the per-deploy note is needed at all before the gate; compares two shapes.. Cons: One more loop. The deploy record holding a yes or no is unverified (Evidence: None)..
+  - B: Skip the rival; promote candidate 1 now with V5 open as should-fix.. Pros: No extra loop; the candidate goes straight to the prd gate.. Cons: The per-deploy `pm-notes` note (PDC-07) is accepted without a tested alternative; V5 citations reach the gate..
+  - C: Skip the rival; write-prd first strips V5's walk-time citations from the decisions table, then promote.. Pros: The gate sees a clean candidate; no shape question is reopened.. Cons: One write-prd pass before promote; the note (PDC-07) is still accepted untested..
+- raiser: product-manager
+- blocks: true
+- kind: red-team-skip
+- answer: A — draft the rival as candidate 2. Condition (Senior PM, MAN-385): candidate 2 must state who can read the deploy record and show it is no wider than the Product Manager only (PDC-08, who may see the per-deploy note).
+- round: 3
+- applies-to: 2
+- changes_prd: false
