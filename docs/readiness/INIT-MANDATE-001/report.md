@@ -33,7 +33,7 @@ RIVAL.
   "candidates": [
     {
       "n": 1,
-      "handover": "no",
+      "handover": "yes",
       "rows": {
         "R1": {
           "verdict": "PASS",
@@ -48,8 +48,8 @@ RIVAL.
           "quote": "R3: quoted evidence"
         },
         "R4": {
-          "verdict": "FAIL",
-          "quote": "absent"
+          "verdict": "PASS",
+          "quote": "R4: quoted evidence"
         },
         "R5": {
           "verdict": "PASS",
@@ -168,21 +168,27 @@ RIVAL.
       ]
     }
   ],
-  "red_team": null,
+  "red_team": {
+    "verdict": "RIVAL",
+    "rival_shape": "site-owned opt-in recent list",
+    "same_job": true,
+    "assumption": "visitors notice the browser list",
+    "removes_cost": "device storage: the site keeps nothing on the device"
+  },
   "recommend": {
-    "action": "answer-questions",
-    "n": 1,
+    "action": "draft-rival",
+    "n": 2,
     "reasons": [
       {
         "id": "1",
-        "text": "candidate 1: Q1 blocks"
+        "text": "candidate 1: lone candidate is handover yes"
       }
     ]
   },
   "handoff": {
     "stage": "run-readiness",
-    "outcome": "needs-input",
-    "next": "run-readiness"
+    "outcome": "pass",
+    "next": "write-prd"
   }
 }
 ```
