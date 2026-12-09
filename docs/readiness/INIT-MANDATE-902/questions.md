@@ -102,3 +102,21 @@
 - round: 3
 - applies-to: 1
 - changes_prd: false
+
+## Q7 of 7 — Unknown-route 404: keep the body shape, or change its scope and auth
+
+- question: ASM-01 (the unknown-route assumption) came back **not confirmed** on MAN-432 (Tech Lead, mandate-sandbox-svc). Which way does INIT-MANDATE-902 go: A, B or C?
+- scenario: MAN-432 read `drivestream-lab/mandate-sandbox-svc` `develop` at HEAD `f1b0e209a5471b95b9fda47f75a3007badf488ef`, read only, not run. (1) No code in the repo produces the unknown-route 404: `src/app.py` registers one handler, for `BaseAppException`; the 404 is the framework default `{"detail":"Not Found"}`. (2) A handler on `StarletteHTTPException` would also rewrite the other HTTP errors, including the wrong-method 405 that REQ-03 (other responses unchanged) keeps, unless the change is scoped. (3) `AuthMiddleware` (`src/common/auth/middleware.py`, `dispatch`) runs before routing and answers **401** for any path other than `/health` and `/internal` without a valid Bearer token. So an unauthenticated tester never sees the 404 that REQ-01 (the 404 names method and path) changes. The PRD cannot carry REQ-01 and REQ-03 as written. Confidence: medium.
+- example: "An unknown route returns 404 with `detail` plus the method and path asked, for callers with a valid token. The change is scoped to unknown routes only; wrong-method and known-route 404s are unchanged. A request without a valid token to a route the service does not have still returns 401 (ASM-01, MAN-432). The walk-through testers use a valid token."
+- recommendation: A — It keeps the shape you chose in PDC-01 and leaves authentication as the non-goals say. Its scope is the one MAN-432 checked, and the 401 case becomes a stated negative path, not a hidden gap.
+- options:
+  - A: Keep the error body. Change only unknown routes, scoped away from the 405 and from the known-route `NotFoundError`. Walk-through testers call with a valid token. The PRD states that an unauthenticated request to a missing route still returns 401.. Pros: Keeps the shape chosen in PDC-01 (the error body shape). Leaves authentication untouched, as the non-goals say. The scope is the one MAN-432 could check.. Cons: Testers without a token see 401, so the walk-through needs a token step. The scoped handler is new code the PRD must name..
+  - B: Keep the error body, and move the echo ahead of authentication, so an unauthenticated missing route also names method and path.. Pros: Every tester sees the body, with or without a token.. Cons: Changes the auth ordering, which the non-goals exclude. It also makes existing and missing routes distinguishable to an unauthenticated caller (404 for missing, 401 for existing), where today every path gives 401..
+  - C: Withdraw INIT-MANDATE-902. The default 404 stays and the walk-through runs without the change.. Pros: No code change and no auth question.. Cons: The job (a typo told from a missing feature, from the 404 alone) is not delivered, and ASM-02 (testers name and call the route from the 404 alone) is never tested..
+- raiser: product-manager
+- blocks: true
+- kind: shape
+- answer: A — keep the error body. Change only unknown routes, scoped away from the 405 and the known-route 404. Authentication stays as it is: a request without a valid token to a missing route still returns 401. Walk-through testers call with a valid token. Senior Product Manager, MAN-434.
+- round: 4
+- applies-to: 2
+- changes_prd: true
