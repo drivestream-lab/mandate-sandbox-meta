@@ -51,3 +51,54 @@
 - answer: A — name the sandbox walk-through by its date once it is scheduled, with no minimum number of testers; the bands apply to whatever testers meet a missing route in it. Conditions: the date goes into the release plan and the walk-through notes before the session, and the notes record how many testers met a missing route. Senior Product Manager, MAN-422.
 - round: 1
 - applies-to: 1
+
+## Q4 of 4 — Walk-through with no tester meeting a missing route
+
+- question: If no tester meets a missing route in the sandbox walk-through, what is the call on INIT-MANDATE-902 candidate 1?
+- scenario: Candidate 1 (docs/prd/INIT-MANDATE-902/1.md, § success-measure) sets three bands on both counts: success when every tester who meets a missing route does, revert when fewer than half do, and not yet a success when at least half but not every one does. With zero testers who meet a missing route, "every such tester does" holds vacuously, so the spec would call an untested walk-through a success and keep the change on no evidence. The PRD does not say what zero means. The window is the next walk-through, which the testers usually reach with a missing route, but a walk-through may produce none.
+- example: If no tester meets a missing route in the walk-through, the count is zero on both counts. The call is not yet a success: the change stays, the notes record zero testers who met a missing route, and the Senior Product Manager decides from the notes whether to re-test at the next walk-through or revert.
+- recommendation: A — It keeps the call tied to evidence: a zero walk-through is neither a success nor a revert, the change is small and reversible, and the notes already carry the count for the next decision.
+- options:
+  - A: Not yet a success: the change stays, the notes record zero testers who met a missing route, and the Senior Product Manager decides from the notes whether to re-test at the next walk-through or revert.. Pros: No success or revert without evidence; the change is not reverted on no data.. Cons: A change could stay untested for several walk-throughs if none produce a missing route..
+  - B: Success: nothing failed, so the change stays.. Pros: No extra band; matches the literal reading of "every such tester".. Cons: Keeps the change with no evidence it lets a tester tell a typo from a missing feature..
+  - C: Revert: no evidence the change works, so it is reverted.. Pros: Strict; no untested change ships.. Cons: Reverts a change no tester has judged against a bad result; rework before the next walk-through..
+- raiser: product-manager
+- blocks: true
+- kind: success
+- answer: A — not yet a success. A walk-through with zero testers who meet a missing route is not yet a success: the change stays, the notes record zero, and the Senior Product Manager decides from the notes whether to re-test or revert. Senior Product Manager, MAN-425.
+- round: 2
+- applies-to: 1
+- changes_prd: true
+
+## Q5 of 6 — Draft the rival, or promote without one?
+
+- question: Should candidate 1 of INIT-MANDATE-902 (docs/prd/INIT-MANDATE-902/1.md) be promoted now without a red-team rival, or should a rival (candidate 2) be drafted first?
+- scenario: Round 3 of run-readiness. Candidate 1 is handover yes: prd_lint is clean, delivery rows R1–R15, consistency checks V1–V6 and honesty check H1 are judged with zero material FAILs and zero Critical. Questions Q1–Q4 are answered and folded into the PRD (decisions PDC-03, PDC-05, PDC-04, PDC-06). It is the only candidate, so the red team runs before promotion. Red team, with the five tests: (1) Why: testers meet unknown routes and get `{"detail": "Not Found"}`; the harm is low and falls on testers. (2) Simplicity: the README route list (decision PDC-01, option C) is cheaper but does not say which request failed. (3) Tradeoff: every unknown-route 404 changes for every caller, and the body gains two public JSON fields (nfr Migration). (4) Assumption: "an echoed method and path lets a tester tell a typo from a missing feature"; Evidence: None. (5) Failure: easy to un-build; revert restores `{"detail": "Not Found"}`, though it becomes hard once a client parses the new fields. Rival (n+1): return the method and path in an `X-Unknown-Route` response header and leave the JSON body unchanged. It removes the two new JSON fields. It is the header shape decision PDC-01 already rejected. Two should-fix rows (consistency check V3 on requirement REQ-03 and nfr Reliability, "as they are today"; consistency check V5 on why-now, "the brief says") are wording fixes for write-prd and do not block handover.
+- example: Red team (INIT-MANDATE-902): the rival is the response-header shape. It removes the two new JSON fields in the 404 body (nfr Migration). Its assumption, that testers read response headers in the walk-through, has Evidence: None. Revert is easy; it restores `{"detail": "Not Found"}`.
+- recommendation: B — The rival re-opens decision PDC-01 for a small cost: nfr Migration says clients that read only `detail` are unaffected. The open assumption ASM-02 is decided by the walk-through, which a second PRD cannot shorten.
+- options:
+  - A: Draft the rival: write candidate 2 with the header shape and run readiness on both.. Pros: Tests a shape that removes the two new JSON fields every client sees; the walk-through would have two shapes to compare.. Cons: Reopens decision PDC-01, which the Senior Product Manager has already decided. One more write-prd and readiness round on a small, reversible job..
+  - B: Promote candidate 1 without a rival (red-team skip).. Pros: Decision PDC-01 already weighed the header shape with reasons; the job is small and easy to revert; the open risk, assumption ASM-02, is tested in the walk-through, not by a second PRD.. Cons: The two new JSON fields reach every client without a comparison against the header shape..
+- raiser: product-manager
+- blocks: true
+- kind: red-team-skip
+- answer: B — Promote candidate 1 without a red-team rival. Condition before prd-pr-action: the PRD states the two new JSON fields as additive, keeps ASM-02 open with its walk-through owner named, and passes check.py write-prd. Senior Product Manager, MAN-428.
+- round: 3
+- applies-to: 1
+
+## Q6 of 6 — Which candidate do you promote?
+
+- question: Which candidate of INIT-MANDATE-902 do you promote to the prd gate, and why, in your own words: candidate 1, or neither (revise)?
+- scenario: Round 3 of run-readiness. Candidate 1 is handover yes: prd_lint is clean, delivery rows R1–R15, consistency checks V1–V6 and honesty check H1 have zero material FAILs and zero Critical. The red-team skip is answered B (Q5), so no rival is drafted. Two should-fix wording rows stay open for write-prd: consistency check V3 (requirement REQ-03 and nfr Reliability, "as they are today") and consistency check V5 (why-now, "the brief says"). Assumption ASM-02 stays open until the walk-through.
+- example: Promote candidate 1 (docs/prd/INIT-MANDATE-902/1.md): an unknown-route 404 names the method and path the caller sent, beside `detail`; the success bands and the zero-tester case are set by decisions PDC-03, PDC-04 and PDC-06.
+- recommendation: A — Promotion without a rival matches your Q5 answer, and a revise now would re-run readiness for wording alone. Assumption ASM-02 is tested by the walk-through and cannot be settled by another revision.
+- options:
+  - A: Promote candidate 1 to the prd gate as it stands.. Pros: Blocking questions Q1–Q5 are all folded into the PRD and no row is a material FAIL; the job is small and easy to revert.. Cons: The two should-fix wording rows are fixed at write-prd, after promotion. The Q5 conditions (two new JSON fields stated as additive, ASM-02 owner named, check.py write-prd passes) must hold before prd-pr-action..
+  - B: Neither: revise candidate 1 first to fix the should-fix rows and state the Q5 conditions, then run readiness again.. Pros: The PRD meets the Q5 conditions before the gate; no wording is carried forward.. Cons: Another write-prd and readiness round for wording that does not block handover..
+- raiser: product-manager
+- blocks: true
+- kind: promote
+- answer: A — promote candidate 1 (docs/prd/INIT-MANDATE-902/1.md) to the prd gate as it stands. Why: the job is small and cheap to undo (revert restores {"detail": "Not Found"}); the round-3 record hands over (Q5, MAN-428); the round-2 FAILs are folded into the PRD (zero-tester case in success-measure Threshold per PDC-06, answer-key condition in Counted); the two open should-fix rows change no requirement and are write-prd wording fixes; ASM-02 is the real risk and only the walk-through can settle it. The conditions attach to later calls, not to this decision: ASM-01 must be confirmed by the Platform engineer on the thread before prd-pr-action, and the Q5 conditions (two new JSON fields stated as additive, ASM-02 owner named, check.py write-prd passes) must hold before prd-pr-action. Senior Product Manager, MAN-429 (comment 06dd2dd6).
+- round: 3
+- applies-to: 1
+- changes_prd: false
