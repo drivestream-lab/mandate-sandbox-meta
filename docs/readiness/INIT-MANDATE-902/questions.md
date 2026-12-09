@@ -103,7 +103,7 @@
 - applies-to: 1
 - changes_prd: false
 
-## Q7 of 7 — Unknown-route 404: keep the body shape, or change its scope and auth
+## Q7 of 8 — Unknown-route 404: keep the body shape, or change its scope and auth
 
 - question: ASM-01 (the unknown-route assumption) came back **not confirmed** on MAN-432 (Tech Lead, mandate-sandbox-svc). Which way does INIT-MANDATE-902 go: A, B or C?
 - scenario: MAN-432 read `drivestream-lab/mandate-sandbox-svc` `develop` at HEAD `f1b0e209a5471b95b9fda47f75a3007badf488ef`, read only, not run. (1) No code in the repo produces the unknown-route 404: `src/app.py` registers one handler, for `BaseAppException`; the 404 is the framework default `{"detail":"Not Found"}`. (2) A handler on `StarletteHTTPException` would also rewrite the other HTTP errors, including the wrong-method 405 that REQ-03 (other responses unchanged) keeps, unless the change is scoped. (3) `AuthMiddleware` (`src/common/auth/middleware.py`, `dispatch`) runs before routing and answers **401** for any path other than `/health` and `/internal` without a valid Bearer token. So an unauthenticated tester never sees the 404 that REQ-01 (the 404 names method and path) changes. The PRD cannot carry REQ-01 and REQ-03 as written. Confidence: medium.
@@ -120,3 +120,20 @@
 - round: 4
 - applies-to: 2
 - changes_prd: true
+
+## Q8 of 8 — Which candidate do you promote?
+
+- question: Which candidate of INIT-MANDATE-902 do you promote to the prd gate: candidate 2 (`docs/prd/INIT-MANDATE-902/2.md`), or neither (revise)?
+- scenario: Round 4 of run-readiness. Both candidates are now scored blind. Candidate 1 (`docs/prd/INIT-MANDATE-902/1.md`) is not handover yes. Its REQ-01 (the 404 names the method and path) gives the 404 body to any caller on any path, but its negative path for an unauthenticated caller is N/A ("authentication not touched"). The spec writer would have to guess whether such a caller gets the 404 or a 401: a material FAIL on R4 (unauthorized). The round-3 pass that let candidate 1 through did not catch this. The promote decision you gave on candidate 1 (Q6, MAN-429) rested on that pass. Candidate 2 states the case in REQ-04 (the 401 for a request without a valid token) and folds your Q7 answer, decision PDC-09 (the scope and authentication decision). It is handover yes: zero material FAILs, zero Critical. Its two should-fix rows change no requirement.
+- example: Promote candidate 2 (docs/prd/INIT-MANDATE-902/2.md) to the prd gate. An unknown route returns a 404 that names the method and path for callers with a valid token, and for unknown routes on the paths that need no token. A caller without a valid token keeps the 401 (REQ-04, PDC-09). ASM-01 is confirmed by the Tech Lead at the spike; ASM-02 (testers name and call the route from the 404 alone) is confirmed at release.
+- recommendation: A — A is the only option that carries the Q7 answer (PDC-09) and is handover yes, while B spends round 5, the last before the cap, to fix wording that write-prd fixes anyway. Candidate 1 is out because REQ-01 covers unauthenticated callers while its negative path is N/A, which is the R4 material FAIL.
+- options:
+  - A: Promote candidate 2 to the prd gate. Pros: Folds Q7 (PDC-09): scope to unknown routes, the 401 case stated (REQ-04); every blocking question answered; handover yes. Cons: ASM-01 (the scoped handler leaves the other responses unchanged) stays a kill assumption with no evidence until the Tech Lead's spike; the should-fix rows are fixed at write-prd, after promotion.
+  - B: Neither: revise candidate 2 first, then run readiness again. Pros: The should-fix rows are fixed before the gate; no wording is carried forward. Cons: Another write-prd and readiness round, reaching round 5, the last before the loop's cap, for wording that does not block handover.
+- raiser: product-manager
+- blocks: true
+- kind: promote
+- answer: A — promote candidate 2 (docs/prd/INIT-MANDATE-902/2.md) to the prd gate. Why: candidate 2 is the only handover-yes candidate that carries the Q7 answer (PDC-09), candidate 1 fails R4 for unauthenticated callers, and candidate 2's two should-fix rows change no requirement. ASM-01 stays a kill assumption owned by the Tech Lead at the spike. Senior Product Manager, MAN-436 (comment 28fa594b), confirmed by the person (comment 1ec7d4e5, "go ahead with candidate 2"). Conditions on prd-pr-action: check.py write-prd passes with V3 and V5 fixed; ASM-02 stays open with owner Senior Product Manager, release; ASM-01 confirmed by the Tech Lead at the spike before any build.
+- round: 4
+- applies-to: 2
+- changes_prd: false
