@@ -8,7 +8,6 @@ repo: drivestream-lab/mandate-sandbox-meta
 role: product-manager
 lane: pm
 model: claude-haiku-5-5
-candidate: 2
 ---
 
 # INIT-MANDATE-902 — Unknown-route 404 names the request
@@ -71,7 +70,7 @@ The job has one actor, so it is not a bundle.
 |---|---|---|---|---|
 | REQ-01 | CAP-01 | A caller sends a request to a route the service does not have, with any method and any path, and authentication does not refuse it (the caller holds a valid token, or the path needs none) | The 404 response body names the HTTP method and the path the caller sent, as the fields `method` and `path`, in the same JSON response, beside the `detail` field, and `detail` keeps its current value | live |
 | REQ-02 | CAP-01 | The method or path the caller sent contains characters that have meaning in JSON or markup | The body remains valid JSON, and the method and path appear as the text the caller sent, not altered or interpreted | unit |
-| REQ-03 | CAP-01 | A caller sends a request to a route the service has with a method it does not accept, asks a route the service has for an item it does not hold, asks for `GET /health`, or makes any successful request | Status and body are exactly as the service returns them before this change, as described in `intent` | live |
+| REQ-03 | CAP-01 | A caller sends a request to a route the service has with a method it does not accept, asks a route the service has for an item it does not hold, asks for `GET /health`, or makes any successful request | Status and body are the same as the service sends today for that request: a 405 for a wrong method, a known route's 404 for an item it does not hold, the `GET /health` response, and every successful response | live |
 | REQ-04 | CAP-01 | A caller without a valid token sends a request to a route the service does not have, on a path that requires a token | The response is the 401 the service returns today, with no `method` or `path` field | live |
 
 ## journeys
@@ -100,7 +99,7 @@ No new boundary: the 404 body is the service's own response to its own caller. N
 ## nfr
 
 - **Security:** the caller's method and path are untrusted input rendered into the 404 body. They are handled as literal text that keeps the body valid JSON (REQ-02). The body shows only the caller's own request back to that caller. Basis: decision PDC-01.
-- **Reliability:** an unknown route returns its 404 in the same response, as the service gives before this change. The change adds no failure path (REQ-02). Authentication runs as it does today, so the change adds no failure path there either (REQ-04). The bound is the response the service gives before this change, not a new figure.
+- **Reliability:** an unknown route returns its 404 in the same response, as the service does today. The change adds no failure path (REQ-02). Authentication runs as it does today, so the change adds no failure path there either (REQ-04). The bound is that single response, not a new figure.
 - **Performance:** the body is built from the request already received: no lookup, no I/O, and no extra round trip.
 - **Observability:** no logging and no metrics. The counts live in the walk-through notes (`pm-notes`).
 - **Privacy:** no data flow beyond the request. The body returns the caller's own method and path to that caller and nowhere else.
@@ -139,14 +138,15 @@ ASM-01 is a checkable fact, so its evidence is none, not an assumption about peo
 
 | ID | Kind | Decision | Options | Chosen | Why | Source |
 |---|---|---|---|---|---|---|
-| PDC-01 | shape | Which shape tells the tester the method and path asked | A: error body names them; B: response header; C: README route list | A, scope narrowed by PDC-09 | The tester reads the body in the same response, with no step outside the service. B is easy to miss and needs encoding care. C leaves the session and does not say which request failed. | outline, "Which shape tells the tester the method and path asked?" (Senior Product Manager) |
-| PDC-02 | success | What counts as success, and when the change is called failed (first answer) | A: every tester names them (success); fewer than half, revert. B: at least three in four, success | A, with the middle band stated | Replaced by PDC-03: the walk-through now counts two things, and the bands on each are set there. | outline, "What counts as success, and when do we call it failed?" (Senior Product Manager) |
-| PDC-03 | success | What the walk-through counts, and the bands on each count | A: naming count only; B: typo-or-missing-feature count only; C: both, the same bands on each | C | Naming alone tests whether the 404 echoes the request, not whether a tester can tell a typo from a missing feature. The typo call alone drops the naming check the echo rests on. The naming count stays as a diagnostic. The facilitator fixes an answer key per route before the session. | readiness, "What the walk-through counts" (Senior Product Manager) |
-| PDC-04 | success | Which walk-through is the success window, and whether a minimum number of testers applies | A: name it by date once scheduled, no minimum; B: a minimum number of testers, set later; C: keep "the next walk-through" open | A | The bands already hold every tester who meets a missing route to the same bar. A new minimum is a figure no walk-through has tested. The date goes into the release plan and the walk-through notes before the session. | readiness, "Which walk-through is the success window?" (Senior Product Manager) |
-| PDC-05 | adjacent-change | Whether the new 404 body reaches the routes of INIT-MANDATE-009 | A: accept, declared as an adjacent change; B: limit to routes that exist now; C: hold until the owner of INIT-MANDATE-009 has read it | A | One 404 rule means one thing for a tester to learn; B gives two behaviours on one service. No line of INIT-MANDATE-009 changes. A known route's 404 for an item it does not hold keeps its current body. | readiness, "Does the 404 change reach INIT-MANDATE-009?" (Senior Product Manager) |
-| PDC-06 | success | What a walk-through with no tester meeting a missing route counts as | A: not yet a success, the change stays and the Senior Product Manager decides re-test or revert from the notes; B: success, nothing failed; C: revert, no evidence | A | With zero testers, "every such tester does" holds vacuously, so the bands would call an untested walk-through a success. A zero walk-through is neither a success nor a revert: the change is small and reversible, and the notes carry the count for the next decision. | readiness, "Walk-through with no tester meeting a missing route" (Senior Product Manager) |
-| PDC-07 | red-team-skip | Whether a red-team rival is drafted before promotion | A: draft a rival (response-header shape) and run readiness on both; B: promote without a rival | B | The rival re-opens PDC-01, which already weighed and rejected the header shape. The job is small and easy to revert, and the open risk (ASM-02) is tested in the walk-through, which a second PRD cannot shorten. | readiness, "Draft the rival, or promote without one?" (Senior Product Manager) |
-| PDC-09 | shape | Whether the 404 keeps its body shape, and what changes in scope and authentication when ASM-01 is not confirmed | A: keep the error body; change only unknown routes, scoped away from the 405 and the known-route 404; authentication unchanged, a request without a valid token still gets 401; walk-through testers call with a valid token. B: keep the body and move the echo ahead of authentication, so an unauthenticated missing route also names method and path. C: withdraw the change | A | It keeps the shape of PDC-01 and leaves authentication as the non-goals say. Its scope is the one the Tech Lead checked on MAN-432, and the 401 case is a stated negative path (REQ-04). B changes the order of authentication and lets an unauthenticated caller tell missing routes from existing ones. C leaves the job undelivered. | readiness, "Unknown-route 404: keep the body shape, or change its scope and auth" (Senior Product Manager, MAN-434) |
+| PDC-01 | shape | Which shape tells the tester the method and path asked | A: error body names them; B: response header; C: README route list | A, scope narrowed by PDC-09 | The tester reads the body in the same response, with no step outside the service. B is easy to miss and needs encoding care. C leaves the session and does not say which request failed. | Stage outline, question "Which shape tells the tester the method and path asked?" (Senior Product Manager, MAN-412) |
+| PDC-02 | success | What counts as success, and when the change is called failed (first answer) | A: every tester names them (success); fewer than half, revert. B: at least three in four, success | A, with the middle band stated | Replaced by PDC-03: the walk-through now counts two things, and the bands on each are set there. | Stage outline, question "What counts as success, and when do we call it failed?" (Senior Product Manager, MAN-413) |
+| PDC-03 | success | What the walk-through counts, and the bands on each count | A: naming count only; B: typo-or-missing-feature count only; C: both, the same bands on each | C | Naming alone tests whether the 404 echoes the request, not whether a tester can tell a typo from a missing feature. The typo call alone drops the naming check the echo rests on. The naming count stays as a diagnostic. The facilitator fixes an answer key per route before the session. | Stage readiness, question "What the walk-through counts" (Senior Product Manager, MAN-420) |
+| PDC-04 | success | Which walk-through is the success window, and whether a minimum number of testers applies | A: name it by date once scheduled, no minimum; B: a minimum number of testers, set later; C: keep "the next walk-through" open | A | The bands already hold every tester who meets a missing route to the same bar. A new minimum is a figure no walk-through has tested. The date goes into the release plan and the walk-through notes before the session. | Stage readiness, question "Which walk-through is the success window?" (Senior Product Manager, MAN-422) |
+| PDC-05 | adjacent-change | Whether the new 404 body reaches the routes of INIT-MANDATE-009 | A: accept, declared as an adjacent change; B: limit to routes that exist now; C: hold until the owner of INIT-MANDATE-009 has read it | A | One 404 rule means one thing for a tester to learn; B gives two behaviours on one service. No line of INIT-MANDATE-009 changes. A known route's 404 for an item it does not hold keeps its current body. | Stage readiness, question "Does the 404 change reach INIT-MANDATE-009?" (Senior Product Manager, MAN-421) |
+| PDC-06 | success | What a walk-through with no tester meeting a missing route counts as | A: not yet a success, the change stays and the Senior Product Manager decides re-test or revert from the notes; B: success, nothing failed; C: revert, no evidence | A | With zero testers, "every such tester does" holds vacuously, so the bands would call an untested walk-through a success. A zero walk-through is neither a success nor a revert: the change is small and reversible, and the notes carry the count for the next decision. | Stage readiness, question "Walk-through with no tester meeting a missing route" (Senior Product Manager, MAN-425) |
+| PDC-07 | red-team-skip | Whether a red-team rival is drafted before promotion | A: draft a rival (response-header shape) and run readiness on both; B: promote without a rival | B | The rival re-opens PDC-01, which already weighed and rejected the header shape. The job is small and easy to revert, and the open risk (ASM-02) is tested in the walk-through, which a second PRD cannot shorten. | Stage readiness, question "Draft the rival, or promote without one?" (Senior Product Manager, MAN-428) |
+| PDC-09 | shape | Whether the 404 keeps its body shape, and what changes in scope and authentication when ASM-01 is not confirmed | A: keep the error body; change only unknown routes, scoped away from the 405 and the known-route 404; authentication unchanged, a request without a valid token still gets 401; walk-through testers call with a valid token. B: keep the body and move the echo ahead of authentication, so an unauthenticated missing route also names method and path. C: withdraw the change | A | It keeps the shape of PDC-01 and leaves authentication as the non-goals say. Its scope is the one the Tech Lead checked on MAN-432, and the 401 case is a stated negative path (REQ-04). B changes the order of authentication and lets an unauthenticated caller tell missing routes from existing ones. C leaves the job undelivered. | Stage readiness, question "Unknown-route 404: keep the body shape, or change its scope and auth" (Senior Product Manager, MAN-434) |
+| PDC-10 | promote | Which candidate goes to the prd gate | A: candidate 2, which carries PDC-09 and is handover yes; B: candidate 1, which fails the handover check because its unauthorized negative path is N/A while REQ-01 covers any caller | A | Candidate 2 carries the scope and authentication answer (PDC-09) and states the 401 case for a caller without a valid token (REQ-04). Candidate 1 is not promoted: REQ-01 covers any caller, but its negative path for an unauthorized caller is N/A. Conditions carried: ASM-01 is confirmed by the Tech Lead at the spike before any build; ASM-02 stays open, owned by the Senior Product Manager at release. | Stage promote, question "Which candidate do you promote?" (Senior Product Manager, MAN-436, confirmed by the person) |
 
 Challenge (C1 to C7):
 
@@ -159,6 +159,8 @@ Challenge (C1 to C7):
 | C5 | settled | Two live PRDs read (001, 009). 009 gains one declared line (PDC-05); no line of it changes. |
 | C6 | asked | PDC-03 sets the kill line (fewer than half on either count). The checkable fact is carried as ASM-01, confirmed at the spike. |
 | C7 | asked | PDC-03, PDC-04 and PDC-06 set the counts, the bands, the window, and the zero case. |
+
+Red team: skipped (PDC-07). Its assumption is ASM-02. Its rival, the response header, was weighed and rejected in PDC-01.
 
 ## seams
 
@@ -178,14 +180,14 @@ Challenge (C1 to C7):
 ```json
 {
   "id": "INIT-MANDATE-902",
-  "candidate": 2,
+  "candidate": null,
   "supersedes": null,
   "read": [
-    "docs/prd/INIT-MANDATE-902.md",
+    "docs/prd/INIT-MANDATE-902/2.md",
+    "docs/outline/INIT-MANDATE-902.md",
     "docs/readiness/INIT-MANDATE-902/report.md",
     "docs/readiness/INIT-MANDATE-902/questions.md",
     "docs/prd/INIT-MANDATE-009.md",
-    "docs/prd/INIT-MANDATE-001.md",
     "config/service-catalog-drivestream-lab.yaml"
   ],
   "outline_questions": ["Q1", "Q2"],
@@ -247,10 +249,13 @@ Challenge (C1 to C7):
     {"id": "PDC-05", "kind": "adjacent-change", "source_stage": "readiness", "q": "Q2"},
     {"id": "PDC-06", "kind": "success", "source_stage": "readiness", "q": "Q4"},
     {"id": "PDC-07", "kind": "red-team-skip", "source_stage": "readiness", "q": "Q5"},
-    {"id": "PDC-09", "kind": "shape", "source_stage": "readiness", "q": "Q7"}
+    {"id": "PDC-09", "kind": "shape", "source_stage": "readiness", "q": "Q7"},
+    {"id": "PDC-10", "kind": "promote", "source_stage": "promote", "q": "Q8"}
   ],
   "challenge": {"C1": "settled", "C2": "settled", "C3": "asked", "C4": "settled", "C5": "settled", "C6": "asked", "C7": "asked"},
-  "promote": null,
-  "handoff": {"stage": "write-prd", "outcome": "pass", "next": "run-readiness"}
+  "promote": {"q": "Q8", "chosen_n": 2, "readiness_recommended": 2, "why": "A — promote candidate 2 (docs/prd/INIT-MANDATE-902/2.md) to the prd gate (Senior Product Manager, MAN-436, comment 28fa594b; confirmed by the person, comment 1ec7d4e5)", "answers": []},
+  "handoff": {"stage": "write-prd", "outcome": "promoted", "next": "prd-pr-action",
+              "forge": {"title": "prd: INIT-MANDATE-902", "body-from": "docs/prd/INIT-MANDATE-902.md",
+                        "includable": ["docs/prd/INIT-MANDATE-902.md", "docs/readiness/INIT-MANDATE-902/report.md", "docs/readiness/INIT-MANDATE-902/questions.md"]}}
 }
 ```
