@@ -16,3 +16,20 @@
 - answer: B — keep the shape; the tag field reads "unknown" when the build has no tag. Recorded from the Senior Product Manager's answer on MAN-1321 (option B; their reasons are in that decision comment).
 - round: 1
 - applies-to: 1
+
+## Q2 of 2 — Draft the rival, or promote candidate 1 without one?
+
+- question: Candidate 1 is handover yes and it is the only candidate. Should we draft a rival shape to test before promotion, or promote candidate 1 without one?
+- scenario: Candidate 1 (docs/prd/INIT-MANDATE-EBECE3/1.md) is handover yes, so the pin requires a red team before promotion. The red team names a rival: a separate read-only version answer carries the release tag and the health answer's reply stays unchanged. That removes the one open cost of candidate 1, a changed reply for existing callers, which the open question OPQ-02 (whether an existing caller rejects an extra field) leaves unresolved.
+- example: Shape B (rival): a separate read-only version answer carries the release tag the service was built from; the health answer's reply is unchanged, so no existing caller sees a new field.
+- recommendation: A — The only open risk to candidate 1 is whether existing callers reject the extra field (OPQ-02), and the rival removes that risk while keeping the job. The second-address cost is the outline's known trade-off.
+- options:
+  - A: Draft the rival: a separate read-only version answer; the health reply stays unchanged.. Pros: No existing caller's reply changes, so OPQ-02 goes away; the rival does the same job.. Cons: A second address for operators to learn, which the outline already rejected; a new route and a new interface to define..
+  - B: Promote candidate 1 without a rival.. Pros: Handover yes with every material row PASS; operators keep the health answer they read; nothing built twice.. Cons: OPQ-02 stays untested against the rival; the reply change for existing callers is accepted without comparison..
+- raiser: product-manager
+- blocks: true
+- kind: promote
+- answer: B — promote candidate 1 without a rival. The rival is a new endpoint, which the MAN-1313 brief rules out ("no new endpoint"), and the outline already rejected that shape (PDC-01). Conditions: open question OPQ-02 (whether an existing caller rejects an extra field) closed before build, and the round-2 fold confirmed in the promoted file. (Senior Product Manager, MAN-1325)
+- round: 2
+- applies-to: 1
+- changes_prd: false
