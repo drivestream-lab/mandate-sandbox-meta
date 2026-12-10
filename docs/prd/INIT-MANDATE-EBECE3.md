@@ -104,6 +104,7 @@ No new boundary: the health answer is the service's existing reply, and the tag 
 
 - No new endpoint, no data change, no auth change.
 - One field only; no other change to the health answer.
+- Build side (ASM-01): the tag reads as a value only when the build carries the release tag it was built from. If it does not, the change that sets the tag is a build change, owned by tech-lead (the only owner the record names for the build). That change is not part of this field change; ASM-01 stays open until it lands or tech-lead confirms the build carries its tag.
 
 ## non-goals
 
@@ -119,18 +120,18 @@ No new boundary: the health answer is the service's existing reply, and the tag 
 
 | ID | Assumption | Evidence | Dependent REQs | Default if false | Confirm by | Status |
 |---|---|---|---|---|---|---|
-| ASM-01 | The running build carries the release tag it was built from; a checkable fact nobody has checked yet | observed: drivestream-lab/mandate-sandbox-svc has no git tags (list_tags returns an empty list), one commit (d8aa6d2f), and only README.md at the root; config/service-catalog-drivestream-lab.yaml lists mandate-sandbox-svc as `planned`, so no built, running release exists yet. Sources: GitHub drivestream-lab/mandate-sandbox-svc; config/service-catalog-drivestream-lab.yaml. | REQ-01, REQ-03 | The tag field reads "unknown" for that build (REQ-03, PDC-05); the shape holds. If no build carries a tag, every read shows "unknown" and the success count (PDC-04) records the misses. | tech-lead, at the prd gate | overridden. Reason: ASM-01 does not hold today, and the PRD already defines what happens when it is false. I am overriding it so the prd gate can go on; I am not confirming it. |
+| ASM-01 | The running build carries the release tag it was built from; a checkable fact nobody has checked yet | observed: drivestream-lab/mandate-sandbox-svc has no git tags (list_tags returns an empty list), one commit (d8aa6d2f), and only README.md at the root; config/service-catalog-drivestream-lab.yaml lists mandate-sandbox-svc as `planned`, so no built, running release exists yet. Sources: GitHub drivestream-lab/mandate-sandbox-svc; config/service-catalog-drivestream-lab.yaml. | REQ-01, REQ-03 | The tag field reads "unknown" for that build (REQ-03, PDC-05); the shape holds. If no build carries a tag, every read shows "unknown" and the success count (PDC-04) records the misses. | tech-lead, at the prd gate | open |
 | ASM-02 | An operator reads the running release tag from the health answer on the first try | assumed (nobody has observed it; only the release can test it) | REQ-01 | The initiative is killed if any operator still asks which build runs in the release after this one (PDC-04). Kills the initiative. | product-manager, at release | open |
 
 ## decisions
 
 | ID | Decision | Options | Chosen | Why | Source |
 |---|---|---|---|---|---|
-| PDC-01 | Which shape shows the running version | A the tag as one more field of the health answer; B separate version endpoint; C no build | A | Operators read it where they already look; no new endpoint, no auth change. B adds an address to learn and reads the same tag; C sends operators out of the service | outline, "Which shape shows the running version?" |
-| PDC-02 | Who receives the release tag | A every caller of the health answer; B only operators | A | The tag is a release label with no user data and the sandbox has no sign-in. B needs an auth change this work does not make | outline, "Should every caller of the health answer receive the release tag?" |
-| PDC-03 | Where the tag may go | the tag leaves the service only in the reply to each health request; no other destination | leaves only in the reply | The field carries only the tag, and the tag is kept nowhere, so no data flow beyond the request is created | outline, "Should every caller of the health answer receive the release tag?" |
-| PDC-04 | What counts as success and as kill | A every operator who tries reads the tag on the first try, in every environment, within one release; kill: any operator still asks. B at least half succeed; kill: two or more asks. C the PM's own numbers | A | Measures the first-try read in every environment within one release; needs no new data flow; cheap to count by hand | outline, "What counts as success and as kill?" |
-| PDC-05 | What the tag field shows when the build carries no tag | A the field is left out; B the field reads "unknown"; C drop the shape and fall back to no-build | B | Keeps the shape chosen in PDC-01 and makes the no-tag case visible, so the success count (PDC-04) can record it. A hides the failure from the operator; C drops the shape on a build fact nobody has checked yet (ASM-01) | readiness, "What does the health answer show when the build carries no tag?" |
+| PDC-01 | Which shape shows the running version | A the tag as one more field of the health answer; B separate version endpoint; C no build | A | Operators read it where they already look; no new endpoint, no auth change. B adds an address to learn and reads the same tag; C sends operators out of the service | Senior Product Manager, MAN-1316 (outline question "Which shape shows the running version?") |
+| PDC-02 | Who receives the release tag | A every caller of the health answer; B only operators | A | The tag is a release label with no user data and the sandbox has no sign-in. B needs an auth change this work does not make | Senior Product Manager, MAN-1317 (outline question "Should every caller of the health answer receive the release tag?") |
+| PDC-03 | Where the tag may go | the tag leaves the service only in the reply to each health request; no other destination | leaves only in the reply | The field carries only the tag, and the tag is kept nowhere, so no data flow beyond the request is created | Senior Product Manager, MAN-1317 (outline question "Should every caller of the health answer receive the release tag?") |
+| PDC-04 | What counts as success and as kill | A every operator who tries reads the tag on the first try, in every environment, within one release; kill: any operator still asks. B at least half succeed; kill: two or more asks. C the PM's own numbers | A | Measures the first-try read in every environment within one release; needs no new data flow; cheap to count by hand | Senior Product Manager, MAN-1318 (outline question "What counts as success and as kill?") |
+| PDC-05 | What the tag field shows when the build carries no tag | A the field is left out; B the field reads "unknown"; C drop the shape and fall back to no-build | B | Keeps the shape chosen in PDC-01 and makes the no-tag case visible, so the success count (PDC-04) can record it. A hides the failure from the operator; C drops the shape on a build fact nobody has checked yet (ASM-01) | Senior Product Manager, MAN-1321 (readiness question "What does the health answer show when the build carries no tag?") |
 | PDC-06 | Whether the red team's rival is drafted before promotion | A draft the rival: a separate read-only version answer, the health reply unchanged; B promote candidate 1 without a rival | B (red team skipped) | A rival would be a new endpoint, which this initiative rules out (PDC-01); the cost it would avoid, a changed reply for existing callers, is carried as OPQ-02 | promote, "Draft the rival, or promote candidate 1 without one?" |
 | PDC-07 | The promote choice | A candidate 1 with a rival drafted first; B promote candidate 1 without a rival | B | Conditions of the choice: OPQ-02 closed before build, and the health-answer fold (REQ-03, ASM-01, PDC-05) carried into this file | promote, "Draft the rival, or promote candidate 1 without one?" |
 
@@ -156,7 +157,7 @@ Challenge:
 
 | ID | Question | Owner | Blocking | Required by | Default |
 |---|---|---|---|---|---|
-| OPQ-02 | Does any existing caller of the health answer reject a reply with an extra field? | mandate-sandbox-devs | no | spec | None assumed; spec lists the known callers before the build |
+| OPQ-02 | Does any existing caller of the health answer reject a reply with an extra field? | mandate-sandbox-devs | no | build | None assumed; spec lists the known callers before the build |
 
 ## manifest
 
@@ -187,7 +188,7 @@ Challenge:
     "journeys": ["JRN-01", "JRN-02"],
     "contracts": [],
     "open_questions": [
-      {"id": "OPQ-02", "owner": "mandate-sandbox-devs", "blocking": false, "required_by": "spec", "default": "none assumed; spec lists the known callers before the build"}
+      {"id": "OPQ-02", "owner": "mandate-sandbox-devs", "blocking": false, "required_by": "build", "default": "none assumed; spec lists the known callers before the build"}
     ]
   },
   "negative_paths": {
@@ -229,7 +230,7 @@ Challenge:
     {"what": "the release tag the service was built from", "who": "every caller of the health answer, who did not enter the tag", "decision": "PDC-02"}
   ],
   "assumptions": [
-    {"id": "ASM-01", "evidence": "observed", "kills_shape": false, "confirm_by": {"who": "tech-lead", "stage": "prd-gate"}, "status": "overridden", "status_note": "Reason: ASM-01 does not hold today, and the PRD already defines what happens when it is false. I am overriding it so the prd gate can go on; I am not confirming it."},
+    {"id": "ASM-01", "evidence": "observed", "kills_shape": false, "confirm_by": {"who": "tech-lead", "stage": "prd-gate"}, "status": "open"},
     {"id": "ASM-02", "evidence": "assumed", "kills_shape": true, "confirm_by": {"who": "product-manager", "stage": "release"}, "status": "open"}
   ],
   "decisions": [
