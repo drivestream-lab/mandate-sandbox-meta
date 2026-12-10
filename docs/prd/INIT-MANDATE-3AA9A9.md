@@ -125,8 +125,8 @@ Other areas N/A: performance, reliability, observability and migration. The chan
 
 | ID | Assumption | Evidence | Dependent REQs | Default if false | Confirm by | Status |
 |---|---|---|---|---|---|---|
-| ASM-01 | The build carries its release tag into the running service. | none (a checkable fact nobody has checked yet) | REQ-01, REQ-03, REQ-05 | The health answer cannot show the tag. The shape is dropped and the PM chooses again between a version endpoint and no build. Kills the shape. | tech-lead, prd-gate | open |
-| ASM-02 | Who can reach the health answer today, with or without sign-in. | none (a checkable fact nobody has checked yet) | REQ-04 | PDC-02 is reopened and the PM is asked again. Not shape-killing. | tech-lead, prd-gate | open |
+| ASM-01 | The build carries its release tag into the running service. | none (a checkable fact nobody has checked yet) | REQ-01, REQ-03, REQ-05 | The health answer cannot show the tag. The shape is dropped and the PM chooses again between a version endpoint and no build. Kills the shape. | tech-lead, prd-gate | confirmed |
+| ASM-02 | Who can reach the health answer today, with or without sign-in. | none (a checkable fact nobody has checked yet) | REQ-04 | PDC-02 is reopened and the PM is asked again. Not shape-killing. | tech-lead, prd-gate | confirmed |
 | ASM-03 | An operator reads the running version on the first try, in every environment, within one release. | assumed (nobody has observed it) | REQ-01, REQ-03 | The success measure fails and the kill line applies at the release review. Nothing is left behind (no data). Not shape-killing. | product-manager, release | open |
 
 ## decisions
@@ -247,8 +247,8 @@ Challenge:
     {"what": "the release tag the service was built from, shown in the health answer", "who": "anyone who can reach the health answer today", "decision": "PDC-02"}
   ],
   "assumptions": [
-    {"id": "ASM-01", "evidence": "none", "kills_shape": true, "confirm_by": {"who": "tech-lead", "stage": "prd-gate"}, "status": "open"},
-    {"id": "ASM-02", "evidence": "none", "kills_shape": false, "confirm_by": {"who": "tech-lead", "stage": "prd-gate"}, "status": "open"},
+    {"id": "ASM-01", "evidence": "none", "kills_shape": true, "confirm_by": {"who": "tech-lead", "stage": "prd-gate"}, "status": "confirmed", "status_note": "Verify walk 128adb20: confirmed by the verifier as a board user. (answered by mandate-provisioner@probe.test on behalf of tech-lead, tier confirmer, MAN-1172)"},
+    {"id": "ASM-02", "evidence": "none", "kills_shape": false, "confirm_by": {"who": "tech-lead", "stage": "prd-gate"}, "status": "confirmed", "status_note": "Verify walk 128adb20: confirmed by the verifier as a board user. (answered by mandate-provisioner@probe.test on behalf of tech-lead, tier confirmer, MAN-1173)"},
     {"id": "ASM-03", "evidence": "assumed", "kills_shape": false, "confirm_by": {"who": "product-manager", "stage": "release"}, "status": "open"}
   ],
   "decisions": [
