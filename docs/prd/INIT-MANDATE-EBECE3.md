@@ -8,7 +8,6 @@ repo: drivestream-lab/mandate-sandbox-meta
 role: product-manager
 lane: pm
 model: claude-haiku-5-5
-candidate: 1
 supersedes: null
 ---
 
@@ -22,8 +21,9 @@ supersedes: null
 - Success: every operator who tries reads the tag on the first try, in every environment, within one release, counted by hand (PDC-04).
 - Kill: any operator still asks which build runs in the release after this one (ASM-02).
 - Adjacent changes: none reversed; INIT-MANDATE-009's health-check line stands. `supersedes`: none.
-- Open assumptions: ASM-01 (the running build carries its release tag; a checkable fact, due at the prd gate) and ASM-02 (operators read the tag on the first try; assumed).
-- Open questions: OPQ-02 (whether an existing caller rejects a reply with an extra field).
+- Promoted without a rival: the red team was skipped by the Senior Product Manager (PDC-06, PDC-07).
+- Open assumptions: ASM-01 (the running build carries its release tag; due at the prd gate) and ASM-02 (operators read the tag on the first try; due at release).
+- Open questions: OPQ-02 (whether an existing caller rejects a reply with an extra field; closed before build).
 
 ## intent
 
@@ -91,7 +91,7 @@ No new boundary: the health answer is the service's existing reply, and the tag 
 
 - Security: no sign-in change. The tag is a release label and holds no user data. It reaches every caller who can reach the health answer (PDC-02).
 - Reliability: a build with no tag still gets the health answer, which says the service is up, and the tag field reads "unknown" (REQ-03).
-- Performance: N/A. The reply gains one value; the brief sets no speed target.
+- Performance: N/A. The reply gains one value; no speed target is set.
 - Observability: N/A. No new log or metric is added.
 - Privacy: the tag holds no personal data (basis: not-personal). It is not kept anywhere; it leaves the service only in the reply to each health request (PDC-03).
 - Migration / compatibility: the reply gains one field and no existing field changes (REQ-02). Whether an existing caller rejects an extra field is not known; see OPQ-02.
@@ -108,6 +108,7 @@ No new boundary: the health answer is the service's existing reply, and the tag 
 ## non-goals
 
 - A separate version endpoint (shape not chosen, PDC-01).
+- A separate read-only version answer that leaves the health reply unchanged: named by the red team, not drafted, not chosen (PDC-06, PDC-07). The cost it would avoid, a changed reply for existing callers, stays open under OPQ-02.
 - Restricting the tag to operators (not chosen, PDC-02; it needs an auth change, which this work does not make).
 - Any other change to the health answer.
 - Changing the notes feature in INIT-MANDATE-009: nothing in its lines is touched.
@@ -126,10 +127,12 @@ No new boundary: the health answer is the service's existing reply, and the tag 
 | ID | Decision | Options | Chosen | Why | Source |
 |---|---|---|---|---|---|
 | PDC-01 | Which shape shows the running version | A the tag as one more field of the health answer; B separate version endpoint; C no build | A | Operators read it where they already look; no new endpoint, no auth change. B adds an address to learn and reads the same tag; C sends operators out of the service | outline, "Which shape shows the running version?" |
-| PDC-02 | Who receives the release tag | A every caller of the health answer; B only operators | A | Matches the brief; the tag is a release label with no user data and the sandbox has no sign-in. B needs an auth change this work does not make | outline, "Should every caller of the health answer receive the release tag?" |
+| PDC-02 | Who receives the release tag | A every caller of the health answer; B only operators | A | The tag is a release label with no user data and the sandbox has no sign-in. B needs an auth change this work does not make | outline, "Should every caller of the health answer receive the release tag?" |
 | PDC-03 | Where the tag may go | the tag leaves the service only in the reply to each health request; no other destination | leaves only in the reply | The field carries only the tag, and the tag is kept nowhere, so no data flow beyond the request is created | outline, "Should every caller of the health answer receive the release tag?" |
-| PDC-04 | What counts as success and as kill | A every operator who tries reads the tag on the first try, in every environment, within one release; kill: any operator still asks. B at least half succeed; kill: two or more asks. C the PM's own numbers | A | Keeps the brief's own words; needs no new data flow; cheap to count by hand | outline, "What counts as success and as kill?" |
+| PDC-04 | What counts as success and as kill | A every operator who tries reads the tag on the first try, in every environment, within one release; kill: any operator still asks. B at least half succeed; kill: two or more asks. C the PM's own numbers | A | Measures the first-try read in every environment within one release; needs no new data flow; cheap to count by hand | outline, "What counts as success and as kill?" |
 | PDC-05 | What the tag field shows when the build carries no tag | A the field is left out; B the field reads "unknown"; C drop the shape and fall back to no-build | B | Keeps the shape chosen in PDC-01 and makes the no-tag case visible, so the success count (PDC-04) can record it. A hides the failure from the operator; C drops the shape on a build fact nobody has checked yet (ASM-01) | readiness, "What does the health answer show when the build carries no tag?" |
+| PDC-06 | Whether the red team's rival is drafted before promotion | A draft the rival: a separate read-only version answer, the health reply unchanged; B promote candidate 1 without a rival | B (red team skipped) | A rival would be a new endpoint, which this initiative rules out (PDC-01); the cost it would avoid, a changed reply for existing callers, is carried as OPQ-02 | promote, "Draft the rival, or promote candidate 1 without one?" |
+| PDC-07 | The promote choice | A candidate 1 with a rival drafted first; B promote candidate 1 without a rival | B | Conditions of the choice: OPQ-02 closed before build, and the health-answer fold (REQ-03, ASM-01, PDC-05) carried into this file | promote, "Draft the rival, or promote candidate 1 without one?" |
 
 Challenge:
 
@@ -140,7 +143,7 @@ Challenge:
 | C3 | asked | Which shape shows the running version?: three shapes; health field chosen (PDC-01) |
 | C4 | asked | Should every caller of the health answer receive the release tag?: every caller receives it (PDC-02, PDC-03) |
 | C5 | settled | No live PRD line is reversed (INIT-MANDATE-001 and INIT-MANDATE-009 checked) |
-| C6 | asked | What counts as success and as kill?: kill threshold set (PDC-04); the brief's claim is assumed (ASM-02); the build-carries-tag fact is due at the prd gate (ASM-01) |
+| C6 | asked | What counts as success and as kill?: kill threshold set (PDC-04); the first-try claim is assumed (ASM-02); the build-carries-tag fact is due at the prd gate (ASM-01) |
 | C7 | asked | What counts as success and as kill?: count, threshold, window and place of the count set (PDC-04) |
 
 ## seams
@@ -160,19 +163,16 @@ Challenge:
 ```json
 {
   "id": "INIT-MANDATE-EBECE3",
-  "candidate": 1,
+  "candidate": null,
   "supersedes": null,
   "read": [
     "docs/outline/INIT-MANDATE-EBECE3.md",
     "docs/prd/INIT-MANDATE-EBECE3/1.md",
     "docs/readiness/INIT-MANDATE-EBECE3/report.md",
     "docs/readiness/INIT-MANDATE-EBECE3/questions.md",
-    "docs/prd/INIT-MANDATE-001.md",
-    "docs/prd/INIT-MANDATE-009.md",
-    "config/service-catalog-drivestream-lab.yaml",
     "prayog-skills/skills/write-prd/SKILL.md",
     "prayog-skills/skills/write-prd/references/prd-schema.md",
-    "prayog-skills/delivery-contract.yaml"
+    "prayog-skills/references/next-step.md"
   ],
   "outline_questions": ["Q1", "Q2", "Q3"],
   "ids": {
@@ -237,10 +237,27 @@ Challenge:
     {"id": "PDC-02", "kind": "exposure", "source_stage": "outline", "q": "Q2"},
     {"id": "PDC-03", "kind": "data-flow", "source_stage": "outline", "q": "Q2"},
     {"id": "PDC-04", "kind": "success", "source_stage": "outline", "q": "Q3"},
-    {"id": "PDC-05", "kind": "user-visible", "source_stage": "readiness", "q": "Q1"}
+    {"id": "PDC-05", "kind": "user-visible", "source_stage": "readiness", "q": "Q1"},
+    {"id": "PDC-06", "kind": "red-team-skip", "source_stage": "promote", "q": "Q2"},
+    {"id": "PDC-07", "kind": "promote", "source_stage": "promote", "q": "Q2"}
   ],
   "challenge": {"C1": "settled", "C2": "settled", "C3": "asked", "C4": "asked", "C5": "settled", "C6": "asked", "C7": "asked"},
-  "promote": null,
-  "handoff": {"stage": "write-prd", "outcome": "pass", "next": "run-readiness"}
+  "promote": {
+    "q": "Q2",
+    "chosen_n": 1,
+    "readiness_recommended": 1,
+    "why": "B: promote candidate 1 without a rival. The rival is a new endpoint, which the MAN-1313 brief rules out (\"no new endpoint\"), and the outline already rejected that shape (PDC-01). Conditions: OPQ-02 closed before build, and the round-2 fold confirmed in the promoted file.",
+    "answers": []
+  },
+  "handoff": {
+    "stage": "write-prd",
+    "outcome": "promoted",
+    "next": "prd-pr-action",
+    "forge": {
+      "title": "prd: INIT-MANDATE-EBECE3",
+      "body-from": "docs/prd/INIT-MANDATE-EBECE3.md",
+      "includable": ["docs/prd/INIT-MANDATE-EBECE3.md", "docs/readiness/INIT-MANDATE-EBECE3/report.md", "docs/readiness/INIT-MANDATE-EBECE3/questions.md"]
+    }
+  }
 }
 ```
