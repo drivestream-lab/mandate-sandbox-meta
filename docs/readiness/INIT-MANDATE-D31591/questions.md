@@ -33,3 +33,19 @@
 - answer: A — at least 9 in 10 counted operator reads succeed on the first try in each environment, within the release window. Rider: an environment is judged only once it has at least 10 counted reads; fewer than 10 is not read as success and comes back to the owner (Senior Product Manager, MAN-992).
 - round: 1
 - applies-to: 1
+
+## Q3 of 3 — Draft the rival, or promote without one?
+
+- question: Candidate 1 is handover yes: R3 and R15 now pass after PDC-04 (the tag field when no tag is known) and PDC-05 (the success threshold) were folded in, and the lint is clean. V5 is a should-fix. The red team names one rival, so draft it as candidate 2 or promote candidate 1 without one?
+- scenario: Candidate 1 is the only candidate and it is handover yes. Its every-caller exposure, PDC-02 (who may read the release tag), was decided without the fingerprint cost named: anyone who reaches the health answer, with no sign-in, learns the exact release tag.
+- example: Promote candidate 1 without a rival; before the prd gate, PDC-02 and the nfr Security line name the fingerprint cost and record it as accepted.
+- recommendation: A — The red team found a rival that removes a cost candidate 1 declares and never tests; promoting without it accepts that cost blind. The rival costs one drafting round.
+- options:
+  - A: Draft the rival (candidate 2): the tag appears only for callers on the operator network; every other caller gets the answer as today, status only. Pros: Tests the every-caller exposure (PDC-02) against a real alternative; removes the unauthenticated fingerprint risk. Cons: One more write-prd and readiness round; the operator network must be named, and no document names it.
+  - B: Promote candidate 1 without a rival; the red team is recorded as skipped. Pros: Fastest path to the prd gate; every blocking row passes. Cons: PDC-02 stays untested against the fingerprint cost; V5 still needs fixing.
+- raiser: product-manager
+- blocks: true
+- kind: red-team-skip
+- answer: B — Promote candidate 1 without a rival; the red team is recorded as SKIP. Condition: before the prd gate, PDC-02 and the nfr Security line name the fingerprint cost (an unauthenticated caller learns the exact release tag) and record it as accepted. Reasons: the rival re-tests a shape rejected in outline Q2 option C; the operator network is undefined on the desk; the change is one field, cheap to roll back (Senior Product Manager, MAN-996).
+- round: 2
+- applies-to: 1
