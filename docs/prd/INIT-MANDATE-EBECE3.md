@@ -119,7 +119,7 @@ No new boundary: the health answer is the service's existing reply, and the tag 
 
 | ID | Assumption | Evidence | Dependent REQs | Default if false | Confirm by | Status |
 |---|---|---|---|---|---|---|
-| ASM-01 | The running build carries the release tag it was built from; a checkable fact nobody has checked yet | none (a checkable fact nobody has checked) | REQ-01, REQ-03 | The tag field reads "unknown" for that build (REQ-03, PDC-05); the shape holds. If no build carries a tag, every read shows "unknown" and the success count (PDC-04) records the misses. | tech-lead, at the prd gate | open |
+| ASM-01 | The running build carries the release tag it was built from; a checkable fact nobody has checked yet | observed: drivestream-lab/mandate-sandbox-svc has no git tags (list_tags returns an empty list), one commit (d8aa6d2f), and only README.md at the root; config/service-catalog-drivestream-lab.yaml lists mandate-sandbox-svc as `planned`, so no built, running release exists yet. Sources: GitHub drivestream-lab/mandate-sandbox-svc; config/service-catalog-drivestream-lab.yaml. | REQ-01, REQ-03 | The tag field reads "unknown" for that build (REQ-03, PDC-05); the shape holds. If no build carries a tag, every read shows "unknown" and the success count (PDC-04) records the misses. | tech-lead, at the prd gate | overridden. Reason: ASM-01 does not hold today, and the PRD already defines what happens when it is false. I am overriding it so the prd gate can go on; I am not confirming it. |
 | ASM-02 | An operator reads the running release tag from the health answer on the first try | assumed (nobody has observed it; only the release can test it) | REQ-01 | The initiative is killed if any operator still asks which build runs in the release after this one (PDC-04). Kills the initiative. | product-manager, at release | open |
 
 ## decisions
@@ -229,7 +229,7 @@ Challenge:
     {"what": "the release tag the service was built from", "who": "every caller of the health answer, who did not enter the tag", "decision": "PDC-02"}
   ],
   "assumptions": [
-    {"id": "ASM-01", "evidence": "none", "kills_shape": false, "confirm_by": {"who": "tech-lead", "stage": "prd-gate"}, "status": "open"},
+    {"id": "ASM-01", "evidence": "observed", "kills_shape": false, "confirm_by": {"who": "tech-lead", "stage": "prd-gate"}, "status": "overridden", "status_note": "Reason: ASM-01 does not hold today, and the PRD already defines what happens when it is false. I am overriding it so the prd gate can go on; I am not confirming it."},
     {"id": "ASM-02", "evidence": "assumed", "kills_shape": true, "confirm_by": {"who": "product-manager", "stage": "release"}, "status": "open"}
   ],
   "decisions": [
