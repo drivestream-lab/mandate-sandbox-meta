@@ -8,7 +8,6 @@ repo: drivestream-lab/mandate-sandbox-meta
 role: product-manager
 lane: pm
 model: claude-haiku-5-5
-candidate: 1
 supersedes: null
 ---
 
@@ -134,9 +133,11 @@ Other categories: **error** is N/A (the health answer takes no input; the servic
 | PDC-02 | Who sees the running version | Accept: every caller of the health answer; reject: operators only; accept in part: only where health is not reachable from outside | Accept: every caller sees it; no auth change | The brief rules out an auth change, and the release tag identifies no person. The outsider exposure is recorded here, not hidden | outline, "Accept that anyone who can reach health sees the running version?" |
 | PDC-03 | How success is counted and what threshold counts as success | By hand in the walk-through; by telemetry; the owner's own measure | By hand, per environment, not pooled (replaced by PDC-05) | Superseded: the owner's readiness answer replaces the walk-through count with operator questions in the field | outline, "How is success counted, and what threshold counts as success?"; replaced_by PDC-05 |
 | PDC-04 | What counts as "still asks" for the kill | Any operator question about the running build after the release; two or more different operators; the owner's own number | Any operator question about the running build after the release removes the field | The brief states the kill in those words; a count would invent one. Same test as PDC-05 | outline, "What counts as 'still asks' for the kill?" |
-| PDC-05 | Which success measure counts | Walk-through first-try count; operator questions in the field against the release before; the owner's own measure | Zero operator questions about the running build in the field over one release, recorded in pm-notes | A walk-through shows the field reads on the day, not the outcome the brief names. The owner's ruling (MAN-1010) sets zero, so success and kill are one test; the earlier at-most-half threshold is withdrawn. No telemetry | readiness, "Which success measure does the walk-through count?", as revised by the owner's ruling (MAN-1010) |
+| PDC-05 | Which success measure counts | Walk-through first-try count; operator questions in the field against the release before; the owner's own measure | Zero operator questions about the running build in the field over one release, recorded in pm-notes | A walk-through shows the field reads on the day, not the outcome the brief names. The owner's ruling sets zero, so success and kill are one test; the earlier at-most-half threshold is withdrawn. No telemetry | readiness, "Which success measure does the walk-through count?" |
+| PDC-06 | Whether to draft a rival shape before promotion | Draft the rival as a second candidate and choose; promote candidate 1 without a rival | Promote candidate 1 without a rival shape; red team skipped | The rival is outside the brief, which requires the version in the health answer; the shape was settled at outline C3 and Q1; the costs it removes were already accepted (PDC-02) or are non-blocking (OPQ-02). The red team is skipped on the owner's answer | readiness, "Draft the rival, or promote without one?" |
+| PDC-07 | Which candidate to promote | Candidate 1; a rival candidate (none drafted) | Candidate 1 | Candidate 1 is the only candidate and is handover yes: no material FAIL, no Critical, lint clean. Chosen by the owner's promote answer | promote, "Draft the rival, or promote without one?" (PDC-06) |
 
-Challenge (carried from the outline):
+Challenge:
 
 | Check | Verdict | Evidence |
 |---|---|---|
@@ -167,10 +168,11 @@ Challenge (carried from the outline):
 ```json
 {
   "id": "INIT-MANDATE-7C93A7",
-  "candidate": 1,
+  "candidate": null,
   "supersedes": null,
   "read": [
     "docs/outline/INIT-MANDATE-7C93A7.md",
+    "docs/prd/INIT-MANDATE-7C93A7/1.md",
     "docs/readiness/INIT-MANDATE-7C93A7/report.md",
     "docs/readiness/INIT-MANDATE-7C93A7/questions.md",
     "docs/prd/INIT-MANDATE-001.md",
@@ -240,10 +242,31 @@ Challenge (carried from the outline):
     {"id": "PDC-02", "kind": "exposure", "source_stage": "outline", "q": "Q2"},
     {"id": "PDC-03", "kind": "success", "source_stage": "outline", "q": "Q3", "replaced_by": "PDC-05"},
     {"id": "PDC-04", "kind": "success", "source_stage": "outline", "q": "Q4"},
-    {"id": "PDC-05", "kind": "success", "source_stage": "readiness", "q": "Q1"}
+    {"id": "PDC-05", "kind": "success", "source_stage": "readiness", "q": "Q1"},
+    {"id": "PDC-06", "kind": "red-team-skip", "source_stage": "readiness", "q": "Q2"},
+    {"id": "PDC-07", "kind": "promote", "source_stage": "promote", "q": "Q2"}
   ],
   "challenge": {"C1": "settled", "C2": "settled", "C3": "asked", "C4": "asked", "C5": "settled", "C6": "asked", "C7": "asked"},
-  "promote": null,
-  "handoff": {"stage": "write-prd", "outcome": "pass", "next": "run-readiness"}
+  "promote": {
+    "q": "Q2",
+    "chosen_n": 1,
+    "readiness_recommended": 1,
+    "why": "Promote candidate 1 without a rival shape. The rival is outside the brief, which requires the version in the health answer; the shape was settled at outline C3 and Q1; the costs it removes were already accepted (PDC-02) or are non-blocking (OPQ-02).",
+    "answers": []
+  },
+  "handoff": {
+    "stage": "write-prd",
+    "outcome": "promoted",
+    "next": "prd-pr-action",
+    "forge": {
+      "title": "prd: INIT-MANDATE-7C93A7",
+      "body-from": "docs/prd/INIT-MANDATE-7C93A7.md",
+      "includable": [
+        "docs/prd/INIT-MANDATE-7C93A7.md",
+        "docs/readiness/INIT-MANDATE-7C93A7/report.md",
+        "docs/readiness/INIT-MANDATE-7C93A7/questions.md"
+      ]
+    }
+  }
 }
 ```
