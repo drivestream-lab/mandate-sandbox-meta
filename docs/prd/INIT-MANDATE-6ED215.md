@@ -8,7 +8,6 @@ repo: drivestream-lab/mandate-sandbox-meta
 role: product-manager
 lane: pm
 model: claude-haiku-5-5
-candidate: 1
 supersedes: null
 ---
 
@@ -22,8 +21,9 @@ supersedes: null
 - Adjacent changes: none. No live PRD line changes.
 - Success: each tester who takes part in the first walk-through after release reads the method and path from a 404 in one try; any miss fails, with no band between (PDC-06). The automated every-route check at 100% is the floor (REQ-01).
 - Kill: one or more tester reports of lost time on a 404 in the 30 days after release (PDC-03).
+- Red team: skipped; the PM promoted candidate 1 without a rival (PDC-07, PDC-08).
 - Supersedes: none.
-- Open assumptions: ASM-01 (naming the method and path stops the lost time; assumed; confirmed at release). ASM-02 (the service has an error envelope today and its 404 does not already name the method or path; unchecked; mandate-sandbox-devs by the prd gate; if not, the shape is re-opened).
+- Open assumptions: ASM-01 (naming the method and path stops the lost time; assumed; confirmed at release). ASM-02 (the service has an error envelope today and its 404 does not already name the method or path; unchecked; mandate-sandbox-devs at the prd gate; if not, the shape is re-opened). ASM-03 (no script or client matches the exact 404 text; unchecked; mandate-sandbox-devs at spec).
 
 ## intent
 
@@ -133,18 +133,20 @@ No new boundary. The 404 answer is the service's existing answer to its caller; 
 |---|---|---|---|---|---|---|
 | ASM-01 | Naming the method and path stops the lost time for testers (the brief's main claim). | assumed (only testers can show it; no tester data exists yet) | REQ-01 | Kill: one or more tester reports of lost time on a 404 in the 30 days after release (PDC-03). The code reverts; no data is left behind. | product-manager, at release | open |
 | ASM-02 | The service has an error envelope today, and its current 404 answer does not already name the method or the path (the brief's "inside the existing error envelope" assumes both). | none (checkable; nobody has checked; the service is `planned`) | REQ-01, REQ-02 | The brief's "inside the existing error envelope" does not hold; the shape is re-opened and the PM is asked again on the shape question. | mandate-sandbox-devs, at the prd gate | open |
-| ASM-03 | No script or client matches the exact 404 text. | none (checkable; none known) | REQ-01 | Consumers that match the old text break on release. Not shape-killing; the PM decides how to handle them. | mandate-sandbox-devs, at spec | open |
+| ASM-03 | No script or client matches the exact 404 text. | none (checkable; none known) | REQ-01 | Consumers that match the old text break on release. Not shape-killing; the PM decides how to handle them. Any match returns to the PM. | mandate-sandbox-devs, at spec | open |
 
 ## decisions
 
 | ID | Decision | Options | Chosen | Why | Source |
 |---|---|---|---|---|---|
-| PDC-01 | Which shape answers the 404 job | A method and path in the 404; B route list in the 404; C no build, docs page | A | The brief asks for exactly this and stays within its error-text-only limit. B would expose the route table, which the brief does not ask for. C leaves the loss in place. | outline, "Which shape answers the 404 job" |
-| PDC-02 | How success is counted | A automated check on every route; B A plus a tester walk-through | B | The brief's success is a tester reading the method and path, which only a reading can show. A stays as the floor. | outline, "How the success measure is counted" |
-| PDC-03 | Kill threshold for lost time on 404s | A one or more tester reports in the 30 days after release; B two or more; C own number and window | A | The brief kills on reports that continue after the fix; one such report shows the loss is still there. Confidence medium; a pre-release count of lost-time reports would raise it. | outline, "The kill threshold for lost time on 404s" |
+| PDC-01 | Which shape answers the 404 job | A method and path in the 404; B route list in the 404; C no build, docs page | A | The brief asks for exactly this and stays within its error-text-only limit. B would expose the route table, which the brief does not ask for. C leaves the loss in place. | PM answer, "Which shape answers the 404 job" (MAN-839) |
+| PDC-02 | How success is counted | A automated check on every route; B A plus a tester walk-through | B | The brief's success is a tester reading the method and path, which only a reading can show. A stays as the floor. | PM answer, "How the success measure is counted" (MAN-840) |
+| PDC-03 | Kill threshold for lost time on 404s | A one or more tester reports in the 30 days after release; B two or more; C own number and window | A | The brief kills on reports that continue after the fix; one such report shows the loss is still there. Confidence medium; a pre-release count of lost-time reports would raise it. | PM answer, "The kill threshold for lost time on 404s" (MAN-841) |
 | PDC-04 | How the caller's method and path are shown in the answer | A plain text, not interpreted; B shown as sent with no escaping | A | The caller's own text is echoed back to the caller. Plain text keeps it data. The brief asks for nothing more. No owner choice: this follows the brief's error-text-only limit. | write-prd (no outline question) |
 | PDC-05 | Whether a wrong method on a served path also gets the new answer | A only the 404 answer changes; a wrong method on a served path keeps its current answer; B a wrong method on a served path also gets the new answer | A | Restates PDC-01's shape A with its scope: the change is to 404 answers only. The brief and REQ-02 limit it there; B would change an error answer the PM has not asked to change. | PM answer, "Do wrong-method answers on existing paths name the method and path?" (MAN-844) |
 | PDC-06 | What verdict the walk-through gives between half and every tester | A keep "failed if fewer than half do", so 50–99% gets no verdict; B one cut-off, every tester who takes part succeeds and any miss fails, no band between | B, cut-off 100% | A success measure must give a verdict for every result the walk-through can produce. The PM set the cut-off at every tester who takes part. | PM answer, "What verdict does the walk-through give between half and every tester?" (MAN-845) |
+| PDC-07 | Whether a rival is drafted before promote (red team) | A draft a rival (n=2) and run a red team before promote; B skip the red team and promote candidate 1 | B, SKIP | The one rival that removes ASM-03 sits outside the brief's error-text-only limit and is predicted to miss PDC-06. ASM-03 is checked by mandate-sandbox-devs before release, and rollback is cheap: PDC-03 kills on one tester report. ASM-02 stays a prd-gate check. | readiness, "Draft a rival, or promote candidate 1 without one?" (MAN-850) |
+| PDC-08 | Which candidate is promoted | A candidate 1 (n=1), promoted without a rival; B a rival (n=2) drafted first | A, n=1 | Candidate 1 is handover yes at readiness round 3: lint PASS, zero material FAILs, zero Critical. The PM's promote conditions travel with it (PDC-07, ASM-02, ASM-03). | promote, "Draft a rival, or promote candidate 1 without one?" (MAN-850) |
 
 Challenge:
 
@@ -176,11 +178,12 @@ Challenge:
 ```json
 {
   "id": "INIT-MANDATE-6ED215",
-  "candidate": 1,
+  "candidate": null,
   "supersedes": null,
   "read": [
     "brief",
     "docs/outline/INIT-MANDATE-6ED215.md",
+    "docs/prd/INIT-MANDATE-6ED215/1.md",
     "docs/readiness/INIT-MANDATE-6ED215/report.md",
     "docs/readiness/INIT-MANDATE-6ED215/questions.md",
     "docs/prd/INIT-MANDATE-001.md",
@@ -262,10 +265,27 @@ Challenge:
     {"id": "PDC-03", "kind": "success", "source_stage": "outline", "q": "Q3"},
     {"id": "PDC-04", "kind": "scope", "source_stage": "write-prd"},
     {"id": "PDC-05", "kind": "scope", "source_stage": "readiness", "q": "Q1"},
-    {"id": "PDC-06", "kind": "success", "source_stage": "readiness", "q": "Q2"}
+    {"id": "PDC-06", "kind": "success", "source_stage": "readiness", "q": "Q2"},
+    {"id": "PDC-07", "kind": "red-team-skip", "source_stage": "readiness", "q": "Q3"},
+    {"id": "PDC-08", "kind": "promote", "source_stage": "promote"}
   ],
   "challenge": {"C1": "settled", "C2": "settled", "C3": "asked", "C4": "settled", "C5": "settled", "C6": "asked", "C7": "asked"},
-  "promote": null,
-  "handoff": {"stage": "write-prd", "outcome": "pass", "next": "run-readiness"}
+  "promote": {
+    "q": "Q3",
+    "chosen_n": 1,
+    "readiness_recommended": 1,
+    "why": "B: promote candidate 1 without a rival; red team recorded as SKIP. The PM's reasons are in MAN-850 decision comment d79a3387 and logged in questions.md.",
+    "answers": []
+  },
+  "handoff": {
+    "stage": "write-prd",
+    "outcome": "promoted",
+    "next": "prd-pr-action",
+    "forge": {
+      "title": "prd: INIT-MANDATE-6ED215",
+      "body-from": "docs/prd/INIT-MANDATE-6ED215.md",
+      "includable": ["docs/prd/INIT-MANDATE-6ED215.md", "docs/readiness/INIT-MANDATE-6ED215/report.md", "docs/readiness/INIT-MANDATE-6ED215/questions.md"]
+    }
+  }
 }
 ```
