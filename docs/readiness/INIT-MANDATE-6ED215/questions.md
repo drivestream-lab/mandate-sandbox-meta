@@ -32,3 +32,20 @@
 - answer: B — success is every tester who takes part reading the method and path in one try; any miss is failed; no band between (cut-off 100%). Replaces the "failed if fewer than half" line. (Senior Product Manager, MAN-845, decision comment 406a0458)
 - round: 1
 - applies-to: 1
+
+## Q3 of 3 — Draft a rival, or promote candidate 1 without one?
+
+- question: Candidate 1 ("Name the route in 404 answers") is handover yes: lint PASS, zero material FAILs, zero Critical, and no red team has run. Draft a rival (n=2) before promoting, or promote candidate 1 without one?
+- scenario: The only cost the red team can name for candidate 1 is the exact-text break, ASM-03 (exact-text consumers). A rival must do the same job and remove a cost. The one rival that removes ASM-03 is the method and path in a response header with the body unchanged, which also drops the body-escaping rule REQ-04 (plain-text handling). It is outside the brief's error-text-only limit and may miss the walk-through threshold PDC-06 (walk-through verdict).
+- example: Red team: rival = the method and path in a response header on the 404, body unchanged; removes ASM-03 and the body-escaping cost; open test: whether a tester sees the header in the walk-through.
+- recommendation: A — the rival is the one shape that removes the exact-text cost while still answering the job; a skip leaves ASM-03 unexamined before release.
+- options:
+  - A: Draft the rival (n=2) before promoting. Pros: Tests whether the body change is needed; removes the exact-text cost if the rival holds. Cons: A second PRD round; the header rival is outside the brief and may fail PDC-06.
+  - B: Promote candidate 1 without a rival; red team recorded as SKIP. Pros: No extra round; text-only and cheap to revert; ASM-03 handled by a check at spec. Cons: The exact-text cost is not weighed against a different shape.
+- raiser: product-manager
+- blocks: true
+- kind: promote
+- answer: B — Promote candidate 1 without a rival; red team recorded as SKIP. The rival is outside the brief's error-text-only limit and predicted to miss PDC-06 (walk-through verdict); ASM-03 (exact-text consumers) is handled by a devs check before release; rollback is cheap and PDC-03 (kill threshold) kills on one tester report. Conditions: devs confirm no exact-text match before release (any match returns to the PM); ASM-02 (current 404 envelope) stays a prd-gate check. (Senior Product Manager, MAN-850, decision comment d79a3387)
+- round: 3
+- applies-to: 1
+- changes_prd: false
