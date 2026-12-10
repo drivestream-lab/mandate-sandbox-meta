@@ -8,10 +8,9 @@ repo: drivestream-lab/mandate-sandbox-meta
 role: product-manager
 lane: pm
 model: claude-haiku-5-5
-candidate: 1
 ---
 
-# INIT-MANDATE-3AA9A9 — Show the running version in the health answer (candidate 1)
+# INIT-MANDATE-3AA9A9 — Show the running version in the health answer
 
 form: compact — one repo, no new boundary, nothing stored or sent anywhere new, and the only adjacent line stands.
 
@@ -22,7 +21,8 @@ form: compact — one repo, no new boundary, nothing stored or sent anywhere new
 - Exposure: anyone who can reach the health answer today sees the tag (PDC-02).
 - Success: every operator who needs the version reads it from the health answer on the first try, within one release, counted by hand at the release review (PDC-03). Kill: any operator still asks which build runs after that release.
 - Adjacent changes: none. The live line in INIT-MANDATE-009 stands.
-- Open assumptions: ASM-01 (the build carries its tag into the running service) kills the shape if false, due at the prd gate, confirmed by tech-lead. ASM-02 (who can reach the health answer today) reopens PDC-02 if false. ASM-03 (operators read it on the first try) is confirmed at release.
+- Open assumptions: ASM-01 (the build carries its tag into the running service) kills the shape if false, due at the prd gate, confirmed by tech-lead. ASM-02 (who can reach the health answer today) reopens PDC-02 if false, due at the prd gate. ASM-03 (operators read it on the first try) is confirmed at release.
+- Promoted: candidate 1, the only candidate. The Senior Product Manager chose to promote without a rival and skipped the red team (PDC-06, PDC-07).
 - `supersedes`: none.
 
 ## intent
@@ -35,7 +35,7 @@ An operator of the sandbox service tells which build (the release tag the servic
 
 Shapes considered:
 
-- The release tag as one more field of the existing health answer. Chosen (PDC-01, outline Q1).
+- The release tag as one more field of the existing health answer. Chosen (PDC-01).
 - A separate endpoint returns the running version. Not chosen: the operator must learn a second address, which costs the first try; the brief rules out a new endpoint.
 - No build: the team answers when asked. Not chosen: the problem stands and the success measure fails.
 
@@ -119,6 +119,7 @@ Other areas N/A: performance, reliability, observability and migration. The chan
 - An auth change, and no sign-in for the health answer (brief; PDC-02).
 - Any change to the health answer beyond the one added field.
 - Adjacent lines: `docs/prd/INIT-MANDATE-009.md` says "Today `mandate-sandbox-svc` has a health check and an empty internal router and stores nothing". It stands: this PRD adds one field to the health check and changes no data. `docs/prd/INIT-MANDATE-001.md` concerns the `fx-web` and `fx-api` services; no line is touched.
+- The rival shape the red team named, which the PM chose not to draft (PDC-06): the release tag written to each environment's deploy record, with no field in the health answer. It would remove the exposure (PDC-02) and the build-tag dependency (ASM-01), at the cost of a second place to look and a record of what was deployed rather than what runs.
 
 ## assumptions
 
@@ -132,11 +133,13 @@ Other areas N/A: performance, reliability, observability and migration. The chan
 
 | ID | Decision | Options | Chosen | Why | Source |
 |---|---|---|---|---|---|
-| PDC-01 | Which shape carries the running version | A the release tag as a field of the health answer; B a separate version endpoint; C no build | A | The job is one read on the first try; B costs the first try and the brief rules out a new endpoint; C fails the success measure | outline, "Which shape does the job?" (Q1) |
-| PDC-02 | Who can see the running version | A anyone who can reach the health answer today; B only signed-in operators | A | The brief forbids an auth change and B needs one; the tag is a label, not a credential. Medium confidence: the audience is unverified (ASM-02) | outline, "Who can see the running version?" (Q2) |
-| PDC-03 | What counts as success, and what kills the shape | A the brief's own words: every operator on the first try, any repeat question kills it; B PM-set numbers | A | Keeps the brief's words, so no threshold is invented; the hand count needs no new data flow. Medium confidence: rests on the brief's wording | outline, "What counts as success, and what kills the shape?" (Q3) |
+| PDC-01 | Which shape carries the running version | A the release tag as a field of the health answer; B a separate version endpoint; C no build | A | The job is one read on the first try; B costs the first try and the brief rules out a new endpoint; C fails the success measure | outline, "Which shape does the job?" |
+| PDC-02 | Who can see the running version | A anyone who can reach the health answer today; B only signed-in operators | A | The brief forbids an auth change and B needs one; the tag is a label, not a credential. Medium confidence: the audience is unverified (ASM-02) | outline, "Who can see the running version?" |
+| PDC-03 | What counts as success, and what kills the shape | A the brief's own words: every operator on the first try, any repeat question kills it; B PM-set numbers | A | Keeps the brief's words, so no threshold is invented; the hand count needs no new data flow. Medium confidence: rests on the brief's wording | outline, "What counts as success, and what kills the shape?" |
 | PDC-04 | What is out of scope | A new endpoint, data change, auth change, or any other change to the health answer | Out of scope | The brief names each of these; this PRD stays inside them | write-prd (the brief's limits; no owner choice of its own) |
 | PDC-05 | How the release tag is shown | A shown as plain text, never as markup; B no handling stated | A | The tag is a value from the build, another system; plain text is the only handling the reply needs | write-prd (the tag's handling; the owner is asked if the readiness judge finds it wrong) |
+| PDC-06 | Draft the rival, or promote without one | A draft the deploy-record shape as candidate 2 and re-run readiness; B promote candidate 1 without a rival and record the red-team skip | B | The brief fixes the running version as one field in the health answer, which the rival drops, so it cannot meet the success measure. The red team's rival (the release tag in each environment's deploy record, no field in the health answer) is recorded in non-goals; it is not drafted | readiness, "Draft the rival, or promote without one?" |
+| PDC-07 | Which candidate is promoted | A candidate 1, the only candidate; B none | A | The promote choice is the PM's (readiness, promote decision): candidate 1 is handover yes, and the PM chose it as the live PRD | promote, "Draft the rival, or promote without one?" |
 
 Challenge:
 
@@ -167,13 +170,16 @@ Challenge:
 ```json
 {
   "id": "INIT-MANDATE-3AA9A9",
-  "candidate": 1,
+  "candidate": null,
   "supersedes": null,
   "read": [
     "brief",
     "docs/outline/INIT-MANDATE-3AA9A9.md",
+    "docs/prd/INIT-MANDATE-3AA9A9/1.md",
     "docs/prd/INIT-MANDATE-009.md",
     "docs/prd/INIT-MANDATE-001.md",
+    "docs/readiness/INIT-MANDATE-3AA9A9/report.md",
+    "docs/readiness/INIT-MANDATE-3AA9A9/questions.md",
     "config/service-catalog-drivestream-lab.yaml",
     "prayog-skills/skills/write-prd/SKILL.md",
     "prayog-skills/skills/write-prd/references/prd-schema.md",
@@ -250,10 +256,27 @@ Challenge:
     {"id": "PDC-02", "kind": "exposure", "source_stage": "outline", "q": "Q2"},
     {"id": "PDC-03", "kind": "success", "source_stage": "outline", "q": "Q3"},
     {"id": "PDC-04", "kind": "scope", "source_stage": "write-prd"},
-    {"id": "PDC-05", "kind": "scope", "source_stage": "write-prd"}
+    {"id": "PDC-05", "kind": "scope", "source_stage": "write-prd"},
+    {"id": "PDC-06", "kind": "red-team-skip", "source_stage": "readiness", "q": "Q1"},
+    {"id": "PDC-07", "kind": "promote", "source_stage": "promote", "q": "Q1"}
   ],
   "challenge": {"C1": "settled", "C2": "settled", "C3": "asked", "C4": "asked", "C5": "settled", "C6": "asked", "C7": "asked"},
-  "promote": null,
-  "handoff": {"stage": "write-prd", "outcome": "pass", "next": "run-readiness"}
+  "promote": {
+    "q": "Q1",
+    "chosen_n": 1,
+    "readiness_recommended": 1,
+    "why": "The brief fixes the running version as one field in the health answer, which the rival drops, so it cannot meet the success measure (MAN-1167, Senior Product Manager).",
+    "answers": []
+  },
+  "handoff": {
+    "stage": "write-prd",
+    "outcome": "promoted",
+    "next": "prd-pr-action",
+    "forge": {
+      "title": "prd: INIT-MANDATE-3AA9A9",
+      "body-from": "docs/prd/INIT-MANDATE-3AA9A9.md",
+      "includable": ["docs/prd/INIT-MANDATE-3AA9A9.md", "docs/readiness/INIT-MANDATE-3AA9A9/report.md", "docs/readiness/INIT-MANDATE-3AA9A9/questions.md"]
+    }
+  }
 }
 ```
