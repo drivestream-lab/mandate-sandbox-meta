@@ -8,7 +8,6 @@ repo: drivestream-lab/mandate-sandbox-meta
 role: product-manager
 lane: pm
 model: claude-haiku-5-5
-candidate: 1
 supersedes: null
 ---
 
@@ -18,8 +17,9 @@ supersedes: null
 
 - Job: an operator of `mandate-sandbox-svc` tells which build is running, from the health answer, on the first try.
 - Shape: one more field in the existing health answer carries the release tag the service was built from (PDC-01). Chosen over a separate version route, a response header on every reply, and no build.
-- Exposure: every caller of the health answer reads the tag, with no sign-in (PDC-02). The tag names a build and holds no user data.
+- Exposure: every caller of the health answer reads the tag, with no sign-in (PDC-02). The tag names a build and holds no user data. The fingerprint cost is named and accepted: an unauthenticated caller learns the exact release tag and can match it to a known-faulty build (PDC-07).
 - Success: at least 9 in 10 counted operator reads succeed on the first try in each environment, within the release window (PDC-05).
+- Red team: skipped; promoted without a rival (PDC-06, PDC-08).
 - Adjacent changes: none. `supersedes`: none.
 - Open assumptions: ASM-01, operators read the tag on the first try (assumed; kill at two operator asks in the release window). ASM-02, the running service can read the tag in every environment (no evidence; Platform engineer, before the prd gate; if no, the shape is withdrawn). ASM-03, operator asks are logged so the kill count has a source (no evidence; Platform engineer, before the prd gate).
 - Open questions: none. The tag field's value when no tag is known is set by PDC-04 (REQ-02).
@@ -96,7 +96,7 @@ No new boundary. The field is one addition to the service's own health answer, w
 
 ## nfr
 
-- Security: every caller reads the tag; no sign-in or auth change (PDC-02). The tag is a build name, not user data. The tag is untrusted input supplied by the build and release step; it is returned as plain data, never as markup (PDC-02).
+- Security: every caller reads the tag; no sign-in or auth change (PDC-02). Fingerprint cost, named and accepted (PDC-07): an unauthenticated caller learns the exact release tag and can match it to a known-faulty build. The tag is a build name, not user data. The tag is untrusted input supplied by the build and release step; it is returned as plain data, never as markup (PDC-02).
 - Reliability: the status is still answered when the tag is missing or unreadable (REQ-02, ASM-02).
 - Performance: N/A. The brief sets no speed target, and the change adds one field to an existing answer.
 - Observability: monitors that poll the health answer read the tag (PDC-02). Whether operator asks are logged is open (ASM-03).
@@ -126,17 +126,20 @@ No new boundary. The field is one addition to the service's own health answer, w
 | ASM-02 | The running service can read the release tag the build was made from, in every environment. | none (a checkable fact nobody has checked) | REQ-01, REQ-02 | Where the tag is missing the every-environment requirement fails; PDC-01 is reopened with this shape withdrawn. Kills the shape. | Platform engineer, prd gate | open |
 | ASM-03 | Operator asks about the running build are logged somewhere a count can be taken from. | none | success-measure (the kill count) | The kill count comes only from the walk facilitator's notes in `pm-notes`, which the Senior Product Manager confirms before the prd gate. | Platform engineer, prd gate | open |
 
-ASM-02 and ASM-03 are the two facts parked at challenge C6.
+ASM-02 and ASM-03 are the two facts parked at challenge C6. No red-team assumption is added: the red team was skipped (PDC-06).
 
 ## decisions
 
 | ID | Decision | Options | Chosen | Why | Source |
 |---|---|---|---|---|---|
 | PDC-01 | Which shape shows the running version | A field in the health answer; a separate version route; a response header on every reply; no build | A field in the health answer | The operator's first try is the call they already make, and it is the smallest change that puts the version there | outline stage, "Which shape shows the running version to an operator?" (answer A; Senior Product Manager, MAN-986) |
-| PDC-02 | Who may read the release tag | Every caller; signed-in callers only; only where the service is not reachable from outside | Every caller | The tag names a build and holds no user data; the brief keeps the health answer open; sign-in is an auth change the brief rules out; limiting it breaks the every-environment requirement | outline stage, "Who may read the release tag from the health answer?" (answer A; Senior Product Manager, MAN-987) |
+| PDC-02 | Who may read the release tag | Every caller; signed-in callers only; only where the service is not reachable from outside | Every caller | The tag names a build and holds no user data; the brief keeps the health answer open; sign-in is an auth change the brief rules out; limiting it breaks the every-environment requirement. The fingerprint cost this exposes is named and accepted in PDC-07 | outline stage, "Who may read the release tag from the health answer?" (answer A; Senior Product Manager, MAN-987) |
 | PDC-03 | What counts as the kill line, and where the success count lands | One operator ask; two operator asks; the PM's own numbers | Two operator asks inside the release window; count in `pm-notes`, counted by the walk facilitator | One stray question from a new operator does not end the feature; a real miss shows as a second ask | outline stage, "What counts as the kill line, and where does the success count land?" (answer B; Senior Product Manager, MAN-988) |
 | PDC-04 | What the tag field shows when no release tag is known | The tag field is present and reads `unknown`; the tag field is absent; the field shows the build's commit id instead | The tag field is present and reads `unknown`, and never shows a guessed or earlier tag | An operator must tell "unknown" from "old build"; an absent field looks like an old build, and a commit id changes what the field holds | readiness stage, "What the tag field shows when no tag is known" (answer A; Senior Product Manager, MAN-991) |
 | PDC-05 | What threshold counts as success for operators reading the version | A share of counted reads succeeds on the first try in each environment; no separate threshold, only the kill count; the PM's own numbers | At least 9 in 10 counted operator reads succeed on the first try in each environment, within the release window; an environment is judged only once it has at least 10 counted reads | A count with a threshold can be tallied, and the every-environment scope is kept; the share tolerates one miss; fewer than 10 reads is too few to judge | readiness stage, "What threshold counts as success for operators reading the version?" (answer A with rider; Senior Product Manager, MAN-992) |
+| PDC-06 | Whether to draft a rival to candidate 1 (red team) | Draft the rival (the tag only for callers on the operator network); promote candidate 1 without a rival | Promote without a rival; the red team is recorded as SKIP | The rival re-tests a shape already rejected and the operator network is undefined on the desk; the change is one field, cheap to roll back | readiness stage, "Draft the rival, or promote without one?" (answer B; Senior Product Manager, MAN-996) |
+| PDC-07 | Accept the fingerprint cost of PDC-02 | Accept the cost as named; do not accept it (PDC-02 would be reopened) | Accepted: an unauthenticated caller learns the exact release tag and can match it to a known-faulty build | The owner's condition on MAN-996: name the cost and record it as accepted before the prd gate; the cost is one field's exposure, and the tag holds no user data | readiness stage, "Draft the rival, or promote without one?" (answer B, condition; Senior Product Manager, MAN-996) |
+| PDC-08 | Which candidate to promote | Candidate 1; a rival candidate (none drafted) | Candidate 1 | The Senior Product Manager's promote decision on MAN-996, recorded in the readiness report: "Promote candidate 1 without a rival. The rival re-tests a trade already ruled out in outline Q2 option C; the operator network is undefined in any document; the exposure is one field, cheap to undo." | promote stage (readiness report `promote_decision`; Senior Product Manager, MAN-996) |
 
 Challenge (carried from the outline stage):
 
@@ -145,7 +148,7 @@ Challenge (carried from the outline stage):
 | C1 | settled | The job is stated without the solution words; the health-answer field is named as one way to do it (PDC-01) |
 | C2 | settled | No date; the trigger is verification walk 115bc3c4; harm if nothing ships is low, to operators |
 | C3 | asked (PDC-01) | Four shapes for one job; the Senior Product Manager chose the health-answer field (PDC-01) |
-| C4 | asked (PDC-02) | Every caller reads the tag, including callers without a sign-in; accepted (PDC-02) |
+| C4 | asked (PDC-02) | Every caller reads the tag, including callers without a sign-in; accepted (PDC-02), fingerprint cost accepted (PDC-07) |
 | C5 | settled | No live PRD states a line about the health answer (`adjacent` is empty) |
 | C6 | asked (PDC-03) | The kill line is a threshold (PDC-03). The two facts are parked: ASM-02 and ASM-03, both for the Platform engineer before the prd gate. The main claim is assumed (ASM-01) |
 | C7 | asked (PDC-03, PDC-05) | An operator reads the tag on the first try, in each environment, within one release; counted by the walk facilitator in `pm-notes` (PDC-03); the threshold is PDC-05 |
@@ -165,10 +168,11 @@ None. The tag field's value when no tag is known is set by PDC-04 (REQ-02).
 ```json
 {
   "id": "INIT-MANDATE-D31591",
-  "candidate": 1,
+  "candidate": null,
   "supersedes": null,
   "read": [
     "docs/outline/INIT-MANDATE-D31591.md",
+    "docs/prd/INIT-MANDATE-D31591/1.md",
     "docs/readiness/INIT-MANDATE-D31591/report.md",
     "docs/readiness/INIT-MANDATE-D31591/questions.md",
     "docs/prd/INIT-MANDATE-001.md",
@@ -253,10 +257,28 @@ None. The tag field's value when no tag is known is set by PDC-04 (REQ-02).
     {"id": "PDC-02", "kind": "exposure", "source_stage": "outline", "q": "Q2"},
     {"id": "PDC-03", "kind": "success", "source_stage": "outline", "q": "Q3"},
     {"id": "PDC-04", "kind": "user-visible", "source_stage": "readiness", "q": "Q1"},
-    {"id": "PDC-05", "kind": "success", "source_stage": "readiness", "q": "Q2"}
+    {"id": "PDC-05", "kind": "success", "source_stage": "readiness", "q": "Q2"},
+    {"id": "PDC-06", "kind": "red-team-skip", "source_stage": "readiness", "q": "Q3"},
+    {"id": "PDC-07", "kind": "exposure", "source_stage": "readiness", "q": "Q3"},
+    {"id": "PDC-08", "kind": "promote", "source_stage": "promote"}
   ],
   "challenge": {"C1": "settled", "C2": "settled", "C3": "asked", "C4": "asked", "C5": "settled", "C6": "asked", "C7": "asked"},
-  "promote": null,
-  "handoff": {"stage": "write-prd", "outcome": "pass", "next": "run-readiness"}
+  "promote": {
+    "q": "Q3",
+    "chosen_n": 1,
+    "readiness_recommended": 1,
+    "why": "Promote candidate 1 without a rival. The rival re-tests a trade already ruled out in outline Q2 option C; the operator network is undefined in any document; the exposure is one field, cheap to undo. Condition: PDC-02 and nfr Security name the fingerprint cost and record it as accepted before the prd gate.",
+    "answers": []
+  },
+  "handoff": {
+    "stage": "write-prd",
+    "outcome": "promoted",
+    "next": "prd-pr-action",
+    "forge": {
+      "title": "prd: INIT-MANDATE-D31591",
+      "body-from": "docs/prd/INIT-MANDATE-D31591.md",
+      "includable": ["docs/prd/INIT-MANDATE-D31591.md", "docs/readiness/INIT-MANDATE-D31591/report.md", "docs/readiness/INIT-MANDATE-D31591/questions.md"]
+    }
+  }
 }
 ```
