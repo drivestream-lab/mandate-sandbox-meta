@@ -13,7 +13,24 @@
 - raiser: product-manager
 - blocks: true
 - kind: success
-- answer: A — Count operator questions about the running build in the field over one release, against the release before; at most half the count of the prior release, recorded in pm-notes (Senior Product Manager, MAN-1008, decision comment).
+- answer: A — Count operator questions about the running build in the field over one release. The owner's ruling in MAN-1010 (decision A) sets the threshold at zero: zero operator questions about the running build after one release, the same test as the kill (MAN-1005). The "at most half the prior release's count" threshold from MAN-1008 is withdrawn. Recorded in pm-notes (Senior Product Manager, MAN-1010, decision comment).
 - round: 1
 - applies-to: 1
 - changes_prd: true
+
+## Q2 of 2 — Draft the rival, or promote without one?
+
+- question: Candidate 1 of INIT-MANDATE-7C93A7 is the only candidate and is handover yes (no material FAIL, no Critical, lint clean). Should a rival shape be drafted before promotion?
+- scenario: The red team names one rival for the same job. The operator reads the running build from the service's start-up log, and no field is added to the health answer. That removes two costs of candidate 1: every caller sees the version (the outside-caller exposure, product decision PDC-02), and the poller contract changes (contract CTR-01, with open question OPQ-02 on whether pollers handle the new field). The rival's assumption is untested (evidence none): operators can read the start-up log in each environment. Its weak point is that a log is a harder first-try read than the health answer. The outside-caller exposure was accepted in outline Q2 and has not been tested against a cheaper shape.
+- example: "Red team: a rival that logs the release tag at start-up and adds no field to the health answer removes the every-caller exposure (product decision PDC-02) and the poller contract change (contract CTR-01). Its assumption, that operators can read the start-up log in each environment, is untested."
+- recommendation: A — The candidate's main cost is that every caller sees the running version, and the outline accepted that without testing a shape that removes it. A rival costs one round; promoting without it leaves that choice unexamined.
+- options:
+  - A: Draft the rival as n=2, then choose between n=1 and n=2. Pros: Tests the accepted exposure against a shape that removes it; gives a real alternative. Cons: One more write-prd and readiness round; promotion waits.
+  - B: Promote candidate 1 without a rival. Pros: No delay; success and kill are settled (MAN-1010); candidate is handover yes now. Cons: The exposure and poller cost are never tested against a cheaper shape.
+- raiser: product-manager
+- blocks: true
+- kind: promote
+- answer: B — Promote candidate 1 without a rival shape. The rival is outside the brief, which requires the version in the health answer; the shape was settled at outline C3 and Q1; the costs it removes were already accepted (product decision PDC-02) or are non-blocking (open question OPQ-02). Decision comment on MAN-1012 by the Senior Product Manager.
+- round: 2
+- applies-to: 1
+- changes_prd: false
