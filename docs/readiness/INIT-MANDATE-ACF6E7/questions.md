@@ -50,3 +50,20 @@
 - answer: A — between 50% and 80%, keep the field and record the result as below target in the walk-through notes; revert only below 50% at 30 days (Senior Product Manager, MAN-1352).
 - round: 2
 - applies-to: 1
+
+## Q4 of 4 — What counts as too few operator reads?
+
+- question: Candidate 1 (docs/prd/INIT-MANDATE-ACF6E7/1.md, success measure and the product decision PDC-03 (success and kill)) says "If too few reads are counted, the result is 'not measured', not a kill", but gives no number for "too few". That number decides whether a low count reverts the field.
+- scenario: at 30 days the facilitator's hand count of operator first-reads is low. Without a stated size, the 50% revert line could be applied to a sample too small to mean anything, or skipped when it should apply.
+- example: "A result is measured only with at least 10 counted operator reads in the window. Fewer than 10 is 'not measured': the field is neither kept nor reverted on it, and the count is taken again at the next walk-through in the window."
+- recommendation: A — a sandbox walk-through is small, so 20 may never be reached and would leave the below-50% kill idle; 10 is the smaller bar that still lets the kill act on a real sample.
+- options:
+  - A: Fewer than 10 counted operator reads in the window is "not measured": neither keep nor revert; the count is taken again at the next walk-through in the window.. Pros: A fixed bar the spec can test; a small sample cannot revert the field.. Cons: 10 is a judgement; a sandbox walk-through may still fall short..
+  - B: Fewer than 20 counted operator reads is "not measured", same rule.. Pros: A larger sample before any decision.. Cons: Walk-throughs may never reach 20, so every result stays "not measured" and the 50% kill never runs..
+  - C: Your own number or rule, in your own words.. Pros: You set the bar.. Cons: Needs a further round..
+- raiser: product-manager
+- blocks: true
+- kind: success
+- answer: A — fewer than 10 counted operator reads is "not measured": neither keep nor revert; the count is retaken at the next walk-through in the window (Senior Product Manager, MAN-1357)
+- round: 3
+- applies-to: 1
