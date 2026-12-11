@@ -8,11 +8,10 @@ repo: drivestream-lab/mandate-sandbox-meta
 role: product-manager
 lane: pm
 model: claude-haiku-5-5
-candidate: 1
 supersedes: null
 ---
 
-# INIT-MANDATE-5E867B — Show the database pool size in the health answer (candidate 1)
+# INIT-MANDATE-5E867B — Show the database pool size in the health answer
 
 ## summary
 - Job: operators size the sandbox database from the number of database connections the service's pool holds open. Today the service does not show that number.
@@ -20,6 +19,7 @@ supersedes: null
 - Exposure (PDC-04, PDC-10): every caller of the health answer, monitors included, receives the count and nothing more. The service keeps no copy. Recipients keep the count under their own retention; that retention is an accepted gap (PDC-10).
 - Adjacent (PDC-07): INIT-MANDATE-009's live line "In memory only. No database, no new external service, no sign-in beyond what exists" is reversed in part. "In memory only" and "No database" are reversed by a database connection pool; "no new external service" is open, since a database server behind the pool may count as new; "no sign-in beyond what exists" stands, as this shape adds no sign-in. This PRD does not edit the line. The shape is held: it is not built until INIT-MANDATE-009's owner amends that line in their own PRD. If the spike finds a pool, the hold applies.
 - Kill (PDC-01, ASM-01): the initiative stops if mandate-sandbox-svc has no database connection pool. Open until the spike.
+- Red team (PDC-11): a rival was named (an operator-run count outside the health answer) and not drafted; the owner chose to promote candidate 1 as written (PDC-12).
 - Success (PDC-08): within the first sprint after release, at least one operator changes a database size from the pool count. Zero is "not yet a success". Counted by hand in `pm-notes`.
 - Supersedes: none. Open: ASM-01 (kill, spike), ASM-02 (operators look at health), OPQ-01.
 
@@ -113,6 +113,7 @@ No other boundary is added.
 - **Separate read-only endpoint for pool statistics:** not built. It breaks the no-new-endpoint limit (PDC-09).
 - **Count shown only in operator mode:** not built. Every caller receives the count (PDC-04).
 - **Pool detail beyond the count** (host, user, DSN, pool name, per-connection detail): not shown (PDC-04).
+- **Operator-run command that reads the pool count outside the health answer** (the rival named in the red-team): not drafted (PDC-11). It would need operator access to the service host, and it keeps the same blocker (ASM-01 and the PDC-07 amendment).
 - **INIT-MANDATE-009, live line** "In memory only. No database, no new external service, no sign-in beyond what exists (brief, "Limits")." Effect: **reversed in part**, phrase by phrase:
   - "In memory only": reversed by a database connection pool, since the service would then hold connections to a database.
   - "No database": reversed by the same pool.
@@ -127,22 +128,25 @@ No other boundary is added.
 |---|---|---|---|---|---|---|
 | ASM-01 | mandate-sandbox-svc has a database connection pool the health answer can read | none: a checkable fact nobody has checked. The catalogue marks the service `planned`; the live INIT-MANDATE-009 says "No database"; the service's code is not in this workspace | REQ-01, REQ-04, REQ-05 | Kill: the initiative stops (PDC-01) | tech-lead, spike (before the prd gate); the spike is run by mandate-sandbox-devs | open |
 | ASM-02 | Operators already read the health answer, so a field there is where they look | assumed: a belief about people, which only the first sprint after release can test | REQ-01 and the success measure | The first-sprint count stays at zero; the count needs another place to show | product-manager, release | open |
+| ASM-03 | Operators can run a command on the host where the service runs, the access the rival path would need | none: a checkable fact nobody has checked | none: the rival is not drafted and no requirement depends on it | The rival path is unavailable; this PRD does not depend on it | product-manager, promote | overridden: the owner chose to promote candidate 1 without the rival (Q5, answer B, PDC-12), so nothing in this PRD relies on operator access to the host |
 
 ## decisions
-This candidate records every answer. It does not decide them. PDC-02, PDC-03, PDC-05 and PDC-06 are each replaced by the later decision named in their rows.
+This PRD records every answer to the outline and readiness questions. Each replaced row names the later decision that overrides it.
 
 | ID | Kind | Decision | Chosen | Why | Source |
 |---|---|---|---|---|---|
-| PDC-01 | success | Kill check: does mandate-sandbox-svc have a database connection pool? | A: spike in `docs/spike/` before the prd gate; the shape stands only if the spike finds a pool. Not chosen: park to mandate-sandbox-devs; kill now. | A spike settles the fact on evidence before a PRD is signed | outline stage: "Does the service have a database to size?" |
-| PDC-02 | shape | Which shape does the job? | Replaced by PDC-09, which restates the chosen shape with the count's meaning. | Superseded by the later decision | outline stage: "Which shape does the job?" |
-| PDC-03 | adjacent-change | Does the "No database" line in INIT-MANDATE-009 change? | Replaced by PDC-07. The outline answer (A, amend the line to "no new database") is not taken: the line is 009's owner's to amend. | Superseded by PDC-07, which holds the shape until 009's owner amends | outline stage: "Does this change the No database line in INIT-MANDATE-009?" |
-| PDC-04 | exposure | Who may see the pool size in the health answer? | A: every caller of the health answer, integer count only. Not chosen: operator mode behind a flag; no field until an access decision exists. | The count is not a secret or an identity, and the brief rules out an auth change | outline stage: "Who may see the pool size in the health answer?" |
-| PDC-05 | data-flow | Where does the count go beyond the request? | Replaced by PDC-10. | Superseded by PDC-10, which states the recipients' retention gap | outline stage: "Who may see the pool size in the health answer?" (same answer as PDC-04) |
-| PDC-06 | success | What counts as success, and when do we call it failed? | Replaced by PDC-08. The outline answer (every operator in the walk-through reads the field on the first try) is not taken: it tests the release, not the job. | Superseded by PDC-08, which measures an outcome in use | outline stage: "What counts as success, and when do we call it failed?" |
-| PDC-07 | adjacent-change | Do INIT-MANDATE-009's "In memory only" and "no new external service" still hold once the service has a database pool? | B: hold this shape until the INIT-MANDATE-009 owner amends its line in their own PRD. The spike runs now; if it finds a pool, the shape waits for that amendment. Not chosen: amend the whole 009 line here; stop the initiative if the spike finds a pool. | Respects 009's owner; nothing in 009 changes without them. Stopping on a pool would give up a job the brief asks for | readiness stage: "Do INIT-MANDATE-009's "In memory only" and "no new external service" still hold once the service has a database pool?" (replaces PDC-03) |
-| PDC-08 | success | Is "every operator reads the pool size on the first try in the next walk-through" a success measure, or an acceptance test? | B: an outcome in use. Operators who change a database size from the pool count in the first sprint after release, counted by hand in `pm-notes`. Zero is "not yet a success". Not chosen: keep the walk-through; leave the measure open. | Measures the job, with a window and a destination; the walk-through only tests whether the screen is readable, and readiness rated it an acceptance test | readiness stage: "Is "every operator reads the pool size on the first try in the next walk-through" a success measure, or an acceptance test?" (replaces PDC-06) |
-| PDC-09 | shape | Which shape does the job, and what does the count field measure: open connections, connections in use, or the pool's configured maximum? | A: one more field in the existing health answer, counting open connections at the read, idle plus in use. Not chosen: a separate endpoint; no build; connections in use only; the configured maximum. | Operators already read health, and it keeps to the no-new-endpoint limit. The open-connection count is the load the database server sees, which is what an operator sizing the database needs | readiness stage: "What does the count field measure: open connections, connections in use, or the pool's configured maximum?" (replaces PDC-02) |
-| PDC-10 | data-flow | Where does the count go beyond the request, and how long do its recipients keep it? | A: returned in each health answer to every caller; the service keeps no copy. Recipients keep the count under their own retention, which this initiative does not set: recorded as an accepted gap, basis not-personal. Not chosen: a retention bound in the health answer's contract, which the service cannot enforce; restricting the count to operators. | The count is not personal, and the service cannot enforce retention on monitors. A stated gap is more honest than a promise the PRD cannot check | readiness stage: "How long do the callers of the health answer keep the pool count?" (replaces PDC-05) |
+| PDC-01 | success | Kill check: does mandate-sandbox-svc have a database connection pool? | A: spike in `docs/spike/` before the prd gate; the shape stands only if the spike finds a pool. Not chosen: park to mandate-sandbox-devs; kill now. | A spike settles the fact on evidence before a PRD is signed | outline — "Does the service have a database to size?" (answer A) |
+| PDC-02 | shape | Which shape does the job? | Replaced by PDC-09, which restates the chosen shape with the count's meaning. | Superseded by the later decision | outline — "Which shape does the job?" (answer A, replaced by PDC-09) |
+| PDC-03 | adjacent-change | Does the "No database" line in INIT-MANDATE-009 change? | Replaced by PDC-07. The outline answer (A, amend the line to "no new database") is not taken: the line is 009's owner's to amend. | Superseded by PDC-07, which holds the shape until 009's owner amends | outline — "Does this change the No database line in INIT-MANDATE-009?" (answer A, replaced by PDC-07) |
+| PDC-04 | exposure | Who may see the pool size in the health answer? | A: every caller of the health answer, integer count only. Not chosen: operator mode behind a flag; no field until an access decision exists. | The count is not a secret or an identity, and the brief rules out an auth change | outline — "Who may see the pool size in the health answer?" (answer A) |
+| PDC-05 | data-flow | Where does the count go beyond the request? | Replaced by PDC-10. | Superseded by PDC-10, which states the recipients' retention gap | outline — "Who may see the pool size in the health answer?" (answer A, the data flow it implies; replaced by PDC-10) |
+| PDC-06 | success | What counts as success, and when do we call it failed? | Replaced by PDC-08. The outline answer (every operator in the walk-through reads the field on the first try) is not taken: it tests the release, not the job. | Superseded by PDC-08, which measures an outcome in use | outline — "What counts as success, and when do we call it failed?" (answer A, replaced by PDC-08) |
+| PDC-07 | adjacent-change | Do INIT-MANDATE-009's "In memory only" and "no new external service" still hold once the service has a database pool? | B: hold this shape until the INIT-MANDATE-009 owner amends its line in their own PRD. The spike runs now; if it finds a pool, the shape waits for that amendment. Not chosen: amend the whole 009 line here; stop the initiative if the spike finds a pool. | Respects 009's owner; nothing in 009 changes without them. Stopping on a pool would give up a job the brief asks for | readiness — "Do INIT-MANDATE-009's "In memory only" and "no new external service" still hold once the service has a database pool?" (answer B; replaces PDC-03) |
+| PDC-08 | success | Is "every operator reads the pool size on the first try in the next walk-through" a success measure, or an acceptance test? | B: an outcome in use. Operators who change a database size from the pool count in the first sprint after release, counted by hand in `pm-notes`. Zero is "not yet a success". Not chosen: keep the walk-through; leave the measure open. | Measures the job, with a window and a destination. A walk-through only tests whether the screen is readable, so it checks the release, not the job | readiness — "Is "every operator reads the pool size on the first try in the next walk-through" a success measure, or an acceptance test?" (answer B; replaces PDC-06) |
+| PDC-09 | shape | Which shape does the job, and what does the count field measure: open connections, connections in use, or the pool's configured maximum? | A: one more field in the existing health answer, counting open connections at the read, idle plus in use. Not chosen: a separate endpoint; no build; connections in use only; the configured maximum. | Operators already read health, and it keeps to the no-new-endpoint limit. The open-connection count is the load the database server sees, which is what an operator sizing the database needs | readiness — "What does the count field measure: open connections, connections in use, or the pool's configured maximum?" (answer A; replaces PDC-02) |
+| PDC-10 | data-flow | Where does the count go beyond the request, and how long do its recipients keep it? | A: returned in each health answer to every caller; the service keeps no copy. Recipients keep the count under their own retention, which this initiative does not set: recorded as an accepted gap, basis not-personal. Not chosen: a retention bound in the health answer's contract, which the service cannot enforce; restricting the count to operators. | The count is not personal, and the service cannot enforce retention on monitors. A stated gap is more honest than a promise the PRD cannot check | readiness — "How long do the callers of the health answer keep the pool count?" (answer A; replaces PDC-05) |
+| PDC-11 | red-team-skip | Draft the rival, or promote candidate 1 without one? | Red team: the rival was named and not drafted. The rival is an operator-run command that reads the pool count outside the health answer. Owner's answer B: promote candidate 1 without a rival. Not chosen: draft the rival as a second candidate. | The rival needs operator access to the service host, so it does not do the same job more cheaply. It keeps the same blocker (ASM-01 spike and the PDC-07 amendment). It reintroduces an operator-only path already rejected (PDC-04, PDC-10 option C) | promote — "Draft the rival, or promote candidate 1 without one?" (answer B) |
+| PDC-12 | promote | Promote candidate 1 as the live PRD? | B: promote candidate 1 as written, accepting that every health caller receives the count. The every-caller exposure is weighed and accepted (PDC-04); recipients' retention is the accepted gap (PDC-10). | See `promote` below: the owner's reason and condition, copied unchanged. The owner's confidence is medium: reachability of the health answer is not checked. If it is unauthenticated or internet-facing, PDC-04 reopens toward a restriction | promote — "Draft the rival, or promote candidate 1 without one?" (answer B) |
 
 ### Challenge (C1–C7)
 | Check | Verdict | Evidence |
@@ -168,16 +172,26 @@ This candidate records every answer. It does not decide them. PDC-02, PDC-03, PD
 |---|---|---|---|---|---|
 | OPQ-01 | How does an operator learn that the count could not be read (REQ-04): an absent field, or a marked field? | PM | no | spec | Absent field; no marker |
 
+## promote
+Copied from the readiness report's `promote_decision` and `recommend.n`, unchanged.
+
+- **q:** Q5
+- **chosen_n:** 1
+- **readiness_recommended:** 1
+- **why (the PM's words):** B — promote candidate 1 without a rival. The rival needs operator access to the service host, does not do the same job more cheaply, keeps the same blocker (ASM-01 spike and the PDC-07 amendment), and reintroduces an operator-only path already rejected (PDC-04, PDC-10 option C). Condition: V5 must be cleared before write-prd passes.
+- **answers:** none recorded.
+
 ## manifest
 
 ```json
 {
   "id": "INIT-MANDATE-5E867B",
-  "candidate": 1,
+  "candidate": null,
   "supersedes": null,
   "read": [
     "brief",
     "docs/outline/INIT-MANDATE-5E867B.md",
+    "docs/prd/INIT-MANDATE-5E867B/1.md",
     "docs/readiness/INIT-MANDATE-5E867B/report.md",
     "docs/readiness/INIT-MANDATE-5E867B/questions.md",
     "docs/prd/INIT-MANDATE-001.md",
@@ -257,7 +271,8 @@ This candidate records every answer. It does not decide them. PDC-02, PDC-03, PD
   ],
   "assumptions": [
     {"id": "ASM-01", "evidence": "none", "kills_shape": true, "confirm_by": {"who": "tech-lead", "stage": "spike"}, "status": "open"},
-    {"id": "ASM-02", "evidence": "assumed", "kills_shape": false, "confirm_by": {"who": "product-manager", "stage": "release"}, "status": "open"}
+    {"id": "ASM-02", "evidence": "assumed", "kills_shape": false, "confirm_by": {"who": "product-manager", "stage": "release"}, "status": "open"},
+    {"id": "ASM-03", "evidence": "none", "kills_shape": false, "confirm_by": {"who": "product-manager", "stage": "promote"}, "status": "overridden", "status_note": "The owner chose to promote candidate 1 without the rival (Q5, answer B, PDC-12); nothing in this PRD relies on operator access to the host."}
   ],
   "decisions": [
     {"id": "PDC-01", "kind": "success", "source_stage": "outline", "q": "Q1"},
@@ -269,10 +284,27 @@ This candidate records every answer. It does not decide them. PDC-02, PDC-03, PD
     {"id": "PDC-07", "kind": "adjacent-change", "source_stage": "readiness", "q": "Q1"},
     {"id": "PDC-08", "kind": "success", "source_stage": "readiness", "q": "Q2"},
     {"id": "PDC-09", "kind": "shape", "source_stage": "readiness", "q": "Q3"},
-    {"id": "PDC-10", "kind": "data-flow", "source_stage": "readiness", "q": "Q4"}
+    {"id": "PDC-10", "kind": "data-flow", "source_stage": "readiness", "q": "Q4"},
+    {"id": "PDC-11", "kind": "red-team-skip", "source_stage": "promote", "q": "Q5"},
+    {"id": "PDC-12", "kind": "promote", "source_stage": "promote", "q": "Q5"}
   ],
   "challenge": {"C1": "settled", "C2": "settled", "C3": "asked", "C4": "asked", "C5": "asked", "C6": "asked", "C7": "asked"},
-  "promote": null,
-  "handoff": {"stage": "write-prd", "outcome": "pass", "next": "run-readiness"}
+  "promote": {
+    "q": "Q5",
+    "chosen_n": 1,
+    "readiness_recommended": 1,
+    "why": "B — promote candidate 1 without a rival. The rival needs operator access to the service host, does not do the same job more cheaply, keeps the same blocker (ASM-01 spike and the PDC-07 amendment), and reintroduces an operator-only path already rejected (PDC-04, PDC-10 option C). Condition: V5 must be cleared before write-prd passes.",
+    "answers": []
+  },
+  "handoff": {
+    "stage": "write-prd",
+    "outcome": "promoted",
+    "next": "prd-pr-action",
+    "forge": {
+      "title": "prd: INIT-MANDATE-5E867B",
+      "body-from": "docs/prd/INIT-MANDATE-5E867B.md",
+      "includable": ["docs/prd/INIT-MANDATE-5E867B.md", "docs/readiness/INIT-MANDATE-5E867B/report.md", "docs/readiness/INIT-MANDATE-5E867B/questions.md"]
+    }
+  }
 }
 ```
