@@ -68,3 +68,20 @@
 - round: 2
 - applies-to: 1
 - changes_prd: true
+
+## Q5 of 5 — Draft the rival, or promote candidate 1 without one?
+
+- question: Candidate 1 is the only candidate and is handover yes: lint passes, zero material FAILs, zero Critical. The red team names a rival that does the same job by a different shape. Draft the rival, or promote candidate 1 without one?
+- scenario: Candidate 1 puts the pool count in every health answer, so monitors receive it too. A rival keeps the count out of the health answer. The decision on whether that cost is worth a second draft is the PM's.
+- example: "Red team, skipped by the owner: the rival (operator-run count) was named and weighed; the owner chose to promote candidate 1 as written, accepting that every health caller receives the count."
+- recommendation: A — The rival removes a cost the candidate carries (the all-caller exposure, decision PDC-04, and the unset recipient retention, decision PDC-10) while doing the same job. Promoting without weighing it would leave that cost unexamined in the record.
+- options:
+  - A: Draft the rival as candidate 2: an operator-run command reads the pool count outside the health answer.. Pros: Removes the all-caller exposure (exposure decision PDC-04) and the unset recipient retention (retention decision PDC-10).. Cons: A new command surface and operator access to the service host. Still needs the pool and the INIT-MANDATE-009 amendment..
+  - B: Promote candidate 1 without a rival.. Pros: Keeps the decided shape; no second draft.. Cons: The health-answer exposure to monitors and the retention gap stay in the PRD..
+- raiser: product-manager
+- blocks: true
+- kind: promote
+- answer: B — Senior Product Manager (MAN-1557, decision comment 50f11e26): promote candidate 1 without a rival. The rival needs operator access to the service host, so it does not do the same job more cheaply. It keeps the same blocker (the ASM-01 spike and the INIT-MANDATE-009 amendment under decision PDC-07). It reintroduces an operator-only path already rejected under the exposure decision PDC-04 and the retention decision PDC-10 (option C). The every-caller exposure is weighed and accepted (REQ-03 and PDC-04); recipients' retention is the accepted gap (MAN-1552, PDC-10). Condition: V5 stands as should-fix (the decisions table Source column cites the outline and readiness papers) and must be cleared before write-prd passes. Confidence medium: reachability of the health answer is not checked; if it is unauthenticated or internet-facing, reopen toward a restriction.
+- round: 4
+- applies-to: 1
+- changes_prd: false
