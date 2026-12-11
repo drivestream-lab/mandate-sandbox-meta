@@ -50,3 +50,21 @@
 - answer: A — Senior Product Manager (MAN-1549): open connections at the read, idle plus in use. The field counts what the pool holds open, because that is the load the database server sees when an operator sizes it.
 - round: 1
 - applies-to: 1
+
+## Q4 of 4 — How long do the callers of the health answer keep the pool count?
+
+- question: Candidate 1 says the count goes to every caller of the health answer, and the service keeps no copy. It says each recipient keeps the count "under its own retention", but it never states how long any recipient keeps it. The data-flow entry PDC-05 (data-flow: where the count goes beyond the request) has no retention figure for the recipients, so readiness row R7b fails. Nobody has decided that figure yet.
+- scenario: Monitors that poll the health answer, and operators' clients, receive the count on every poll. This service cannot enforce retention on their systems, so the PRD has to either accept that gap or write a bound that someone else must honour. The spec cannot state a retention figure on its own.
+- example: "Recipients of the health answer keep the pool count under their own retention policy. This initiative does not set that retention and records it as an accepted gap. The count is not personal, and the service keeps no copy."
+- recommendation: A — The count is not personal and the service cannot enforce retention on monitors. A states that gap plainly rather than writing a promise the service cannot keep. B adds an obligation nobody can verify, and C reopens the exposure you already decided.
+- options:
+  - A: Accept the gap. The PRD says the service keeps none, and that recipients' retention is outside this service and recorded as accepted (basis: not personal).. Pros: No new obligation on monitors or operators. Matches the not-personal basis already in the PRD.. Cons: The privacy row still shows an unknown retention for every recipient..
+  - B: Set a bound in CTR-01 (contract: the health answer): recipients keep the count no longer than their own poll-log retention, stated in the contract.. Pros: Gives a stated retention without a new store in this service.. Cons: The service cannot enforce it on monitors. It is a promise by others that the PRD can only record..
+  - C: Restrict the count to operators, so monitors never receive it. This reverses the all-callers exposure PDC-04 (exposure: who may see the count).. Pros: Removes the monitors' copy and their retention question.. Cons: Reopens an exposure decision you already made. It needs an access gate, which the brief rules out..
+- raiser: product-manager
+- blocks: false
+- kind: data-flow
+- answer: A — Senior Product Manager (MAN-1552): recipients of the health answer keep the pool count under their own retention. That retention sits outside this service and is recorded as an accepted gap, basis not-personal. The service keeps no copy. No retention figure is set for recipients. The PRD's PDC-05 entry and nfr Privacy row must name this accepted gap.
+- round: 2
+- applies-to: 1
+- changes_prd: true
