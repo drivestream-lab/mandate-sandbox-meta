@@ -33,3 +33,20 @@
 - answer: A — name a spike before the prd gate at the next walk-through: the facilitator observes operators and records whether the service name is read first; falsified if fewer than half of the observed operators read the name first. (Senior Product Manager, MAN-1348)
 - round: 1
 - applies-to: 1
+
+## Q3 of 3 — What does a result between 50% and 80% decide?
+
+- question: Candidate 1 (`docs/prd/INIT-MANDATE-ACF6E7/1.md`) sets success under PDC-03 (success and kill) at 80% or more of counted operator reads naming the service on the first read within 30 days, and a kill below 50% at 30 days with revert. A result between 50% and 80% has no decision: the field could stay or be reverted, and the spec cannot tell which.
+- scenario: At 30 days the walk-through count falls between 50% and 80%. Neither the success rule nor the kill rule applies, so release, keep or revert is undecided for that result.
+- example: "At 30 days, if 50% to under 80% of counted operator reads name the service on the first read, the field stays and the result is recorded as below target in the walk-through notes. Only a result below 50% reverts the field (PDC-03)."
+- recommendation: A — The 50% line is the failure line the owner set. Reverting a field that is harmless and that half-works would discard it without evidence that it harms anything, and the clear-failure kill stays in force.
+- options:
+  - A: Between 50% and 80%: keep the field and record the result as below target in the walk-through notes; revert only below 50%.. Pros: Keeps a working, harmless field; reverts only on clear failure.. Cons: The target is missed with no action; a middling result is never acted on..
+  - B: Between 50% and 80%: revert the field; the kill rule covers every result below 80%.. Pros: Forces a decision; the shape must clear the target to stay.. Cons: Reverts on a middling result the owner may judge useful..
+  - C: Between 50% and 80%: run a second 30-day window, then decide.. Pros: Gives the shape time to move; no quick revert.. Cons: The field stays live a further 30 days with the shape unproven; the decision is delayed..
+- raiser: product-manager
+- blocks: true
+- kind: success
+- answer: A — between 50% and 80%, keep the field and record the result as below target in the walk-through notes; revert only below 50% at 30 days (Senior Product Manager, MAN-1352).
+- round: 2
+- applies-to: 1

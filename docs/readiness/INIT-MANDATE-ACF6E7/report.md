@@ -10,18 +10,18 @@ lane: pm
 model: claude-haiku-5-5
 ---
 
-# Readiness — INIT-MANDATE-ACF6E7, round 1
+# Readiness — INIT-MANDATE-ACF6E7, round 2
 
 ## impact
 
-One candidate (candidate 1: "The health answer names the service"). Its job: an operator who calls the health route identifies the answering service on the first read of the health answer. Handover is **no**. Two material FAILs (R6, R8), one Critical (V3), and one should-fix (V5). Two owner questions were asked and answered (Q1 scope, Q2 success). Both answers must be folded into the PRD before a rerun.
+One candidate (candidate 1: "The health answer names the service"). Handover is **no**: one material FAIL (R7b), two Critical (V3, V4), one should-fix (V5). Round 1 findings were folded in part. Q2 (kill assumption spike) is folded in and ASM-02 now names a pin role. Q1 (route on `develop`) is folded in but REQ-03 still does not state the `?detailed=true` answer in full. Q3 (MAN-1352, 50%–80% band) was answered this round and is not yet in the PRD. The next step is `revise` (write-prd).
 
 ## grounding
 
 Catalogue seams only (who might care). Not as-built.
 
-- `mandate-sandbox-svc` (catalogue status `planned`) owns the health answer; `mandate-sandbox-devs` is the team that owns the parser check.
-- The route state is taken from the answer to Q1 (MAN-1347): the route is built on `develop`, not on `main`. This review did not verify it; the answer is recorded in `questions.md`.
+- `mandate-sandbox-svc` (catalogue status `planned`, `config/service-catalog-drivestream-lab.yaml` line 19) owns the health answer; `mandate-sandbox-devs` is the team that owns the parser check.
+- The route is built on `develop`, not `main` (Q1 answer, MAN-1347, recorded in `questions.md`). This review did not verify the `develop` bodies; it scores what the PRD states.
 
 ## questions
 
@@ -29,10 +29,11 @@ Full bodies and answers are in `docs/readiness/INIT-MANDATE-ACF6E7/questions.md`
 
 | Q | Question | Owner | Blocks | Answer |
 |---|---|---|---|---|
-| Q1 | Does the health route exist today? | scope (Senior PM, MAN-1347) | yes | C, own words: built on `develop`, not on `main`; scope stays as written (one `service` field added to the existing answer); REQ-03 must state both current bodies from `develop`. Confidence medium. |
-| Q2 | How is the kill assumption confirmed? | success (Senior PM, MAN-1348) | no | A: a spike before the prd gate at the next walk-through; falsified if fewer than half of the observed operators read the name first. |
+| Q1 | Does the health route exist today? | scope (Senior PM, MAN-1347) | yes | C, own words: built on `develop`, not on `main`; scope stays as written; REQ-03 must state both current bodies from `develop`. Confidence medium. Folded in part (see V3). |
+| Q2 | How is the kill assumption confirmed? | success (Senior PM, MAN-1348) | no | A: spike before the prd gate; falsified if fewer than half of the observed operators read the name first. Folded in (ASM-01, PDC-06). |
+| Q3 | What does a result between 50% and 80% decide? | success (Senior PM, MAN-1352) | yes | A: between 50% and 80%, keep the field and record below target in the walk-through notes; revert only below 50% at 30 days. Not yet folded in (see V3 fix list). |
 
-Only two questions were asked. The round's total stays at 3 as set on Q1; no third owner decision is open. The logged bodies of Q1 and Q2 were reworded to pass `ask.py` (named ids, bold lines, meta block). The answers are unchanged.
+Three questions in the round, all answered. No question is open.
 
 ## eval
 
@@ -44,54 +45,52 @@ Only two questions were asked. The round's total stays at 3 as set on Q1; no thi
 |---|---|---|---|
 | R1 | PASS | yes | job: "Identify which service answered a health check on the first read of the health answer."; why-now: "Harm if nothing ships: low, to operators, who keep looking the name up elsewhere." |
 | R2 | PASS | yes | CAP-01 → REQ-01, REQ-02, REQ-03; each cites CAP-01. |
-| R3 | PASS | yes | REQ-01: "The answer body carries a `service` field whose value is `mandate-sandbox-svc`", evidence live. |
+| R3 | PASS | yes | REQ-01: "The answer body carries a `service` field whose value is `mandate-sandbox-svc`", evidence live. The REQ-03 referent is scored under V3. |
 | R4 | PASS | yes | error: "this work adds no failure path"; empty: "the name is a fixed value"; each N/A has a reason. |
-| R5 | PASS | yes | actors: Operator, Every caller of the health route, Parsers of the health answer, Walk-through facilitator. |
-| R6 | **FAIL** | yes | CTR-01 consumer: "every caller of the health route, including strict parsers". Operators are persons, and a person is not a contract party. |
-| R7 | PASS | yes | all eight areas specified or N/A with why, e.g. "Reliability: N/A. The field adds no state, no store and no dependency." |
+| R5 | PASS | yes | actors: "Operator", "Every caller of the health route", "Parsers of the health answer", "Walk-through facilitator". |
+| R6 | PASS | yes | CTR-01 consumer: "client systems that call the health route, including strict parsers" (round 1 FAIL fixed). |
+| R7 | PASS | yes | "Reliability: N/A. The field adds no state, no store and no dependency."; all eight areas specified or N/A. |
 | R7a | PASS | yes | "The name is the service's own catalogue name, not caller input, so no untrusted input is rendered." |
-| R7b | PASS | yes | "nothing is sent beyond the health answer (no data flow)"; `data_flows` is empty. |
-| R8 | **FAIL** | yes | ASM-01 is a kill assumption; evidence "assumed"; confirm by "product-manager, at release". Confirmation after the prd gate. Q2 is answered (spike) but not yet in the PRD. |
-| R9 | PASS | yes | OPQ-01: owner PM, blocking no, required by spec, with a default. |
-| R10 | PASS | yes | "Adjacent lines: none. ... neither has a line that constrains the health answer." |
-| R11 | PASS | yes | REQ-01 names the body field decided at PDC-01; no layout, storage, route or framework. |
+| R7b | **FAIL** | yes | success: "Where the count lands: the facilitator's hand count, written in the walk-through notes (`pm-notes`)"; `data_flows` is `[]`; nfr privacy: "Nothing is stored". The count is kept in `pm-notes`, a store the manifest does not declare, with no stated viewer or retention. |
+| R8 | PASS | yes | ASM-01 confirm-by: "product-manager, by a spike before the prd gate"; ASM-02 confirm-by: "tech-lead, before the prd gate and again before release". Round 1 FAIL fixed. |
+| R9 | PASS | yes | OPQ-01 and OPQ-02: owner PM, blocking no, required by spec, with a default. |
+| R10 | PASS | yes | "Adjacent lines: none." `docs/prd/INIT-MANDATE-009.md` read: no line constrains the health answer. |
+| R11 | PASS | yes | REQ-01 names the body field chosen at PDC-01; no layout, storage, framework. |
 | R12 | PASS | yes | JRN-01; parsers actor: "clients that read the body strictly; a new body field may affect them (ASM-02)". |
-| R13 | PASS | no | `mandate-sandbox-svc` is in `config/service-catalog-drivestream-lab.yaml` (status `planned`); see Q1. |
+| R13 | PASS | no | `config/service-catalog-drivestream-lab.yaml`: "mandate-sandbox-svc ... status: planned"; the route state is PDC-05. |
 | R14 | PASS | yes | CAP-01 → JRN-01; JRN-01 defined. |
-| R15 | PASS | yes | operators; counted "operator reads of the health answer in the window"; threshold "at least 80%"; window "within 30 days of release"; lands in pm-notes. |
+| R15 | PASS | yes | operators; counted "operator reads of the health answer in the window"; threshold "at least 80%"; window "within 30 days of release"; destination "pm-notes", consistent with nfr observability "a facilitator's hand count". The privacy conflict is scored under V4. |
 
-Material FAILs: 2 (R6, R8).
+Material FAILs: 1 (R7b).
 
 **Pass 2 — consistency (V1–V6)**
 
 | ID | Verdict | Severity | Quote |
 |---|---|---|---|
 | V1 | PASS | none | REQ-01 names the body field chosen at PDC-01; it is a shape, not a control or layout. |
-| V2 | PASS | none | INIT-MANDATE-009: "Today `mandate-sandbox-svc` has a health check ... and stores nothing" does not conflict with this work. INIT-MANDATE-001 concerns fx-api and fx-web. |
-| V3 | **FAIL** | critical | REQ-03: "Every other part of the health answer is as it was before this work". The PRD never states the current answer, so the spec would guess what to keep. Q1 (MAN-1347) adds that the simple and `?detailed=true` answers both need the field; the PRD mentions neither. |
-| V4 | PASS | none | `data_flows` empty and nfr privacy agree; `counted_by` actor and `lands_in` pm-notes agree with nfr observability. |
-| V5 | **FAIL** | should-fix | decisions cite "outline, ... (Q1)" and "(Q2)"; the challenge table cites "from the outline"; constraints cite "(brief MAN-1334)"; the decision sources cite Senior PM issues MAN-1339, MAN-1340, MAN-1342. These are walk-time papers and outside-repo references. |
+| V2 | PASS | none | INIT-MANDATE-009: "Today `mandate-sandbox-svc` has a health check and an empty internal router and stores nothing" does not conflict; non-goals names it as current state. |
+| V3 | **FAIL** | critical | REQ-03: "Every other part of the health answer is unchanged from its `develop` body: the simple answer is `{"status":"ok"}`, and the `?detailed=true` answer keeps its postgres and redis checks". The `?detailed=true` body is not stated in full, so the spec would guess what to keep. CTR-01 errors: "unchanged from today". Q1 required both bodies stated from `develop`. |
+| V4 | **FAIL** | critical | nfr privacy: "Nothing is stored"; nfr rollback: "nothing is stored, so nothing is left behind"; success: "lands_in": "pm-notes". The count is stored in `pm-notes`, so the sections disagree on whether anything is stored. |
+| V5 | **FAIL** | should-fix | PDC-05 source: "Owner's answer to readiness question 'Does the health route exist today?'"; PDC-06 source: "Owner's answer to readiness question 'How is the kill assumption confirmed?'"; manifest `decisions[].source_stage` and `q` (outline and readiness Q-numbers). These cite a readiness paper. |
 | V6 | N/A | none | This candidate is not a red-team rival. |
 
-Critical count: 1 (V3).
+Critical count: 2 (V3, V4).
 
 **Pass 3 — manifest honesty (H1)**
 
 | ID | Verdict | Severity | Quote |
 |---|---|---|---|
-| H1 | PASS | none | PDC-02 / REQ-02: the exposure "every caller ... including callers who did not enter it" holds; ASM-01 and ASM-02 `kills_shape`/`evidence` agree with their prose; `counted_by` agrees with the success measure. |
+| H1 | PASS | none | `exposures` "the service name mandate-sandbox-svc in every health answer" matches REQ-02 ("The `service` field is present in the answer; the caller has to ask for nothing"); `assumptions[].kills_shape` and `evidence` for ASM-01 and ASM-02 agree with their prose; `success.counted_by` "actor" matches the operator count; `negative_paths.partial` REQ-03 covers the field-added categories. The undeclared `pm-notes` store is scored under R7b. |
 
-**Handover:** **no**. Material FAILs 2, Critical 1, lint clean. The `readiness-confirmer-is-a-role` check also fails on ASM-02 (see findings below), so the outcome is `findings`.
-
-**Lint.** `prd_lint.py` on `docs/prd/INIT-MANDATE-ACF6E7/1.md`: PASS, no findings.
+**Handover:** **no**. Material FAILs 1 (R7b), Critical 2 (V3, V4), lint clean (`prd_lint.py` PASS). `pending_decisions` lists PDC-03 (Q3 answered, not folded in), so the outcome is `findings`.
 
 ### Findings for write-prd (no owner decision needed)
 
-1. **R8 (ASM-01).** Add the spike answered in Q2 (MAN-1348) to the assumption: the walk-through facilitator observes operators and records whether the service name is read first; falsified below half. Change `confirm_by` to the spike and the prd gate. Remove "at release" as the confirmation point. The kill test (PDC-03, after release) stays as the post-release check.
-2. **V3 (REQ-03) and Q1 fold-in.** State the current health answer in REQ-03 and cite where it is defined: the simple answer, and the `?detailed=true` answer, both from `develop` (MAN-1347 reports them as `{"status":"ok"}` and the detailed postgres/redis answer; the PRD must cite them itself). Add the field to both variants in REQ-01 and CTR-01. Keep "no new endpoint".
-3. **R6 (CTR-01).** Change the consumer to the client systems that call the route, including strict parsers. Operators read the body as an actor in JRN-01, not as a contract party.
-4. **ASM-02 confirmer (Mandate policy `readiness-confirmer-is-a-role`).** `confirm_by.who` names the team `mandate-sandbox-devs`, which is not a pin role. Name a pin role (proposed: `tech-lead`), keeping stage "prd-gate and before release". The handover stays `findings` until fixed.
-5. **V5 citations.** Remove "outline", bare Q1–Q4, Senior PM issue IDs and "brief MAN-1334" from decision sources and constraints. Cite each decision by its id and the owner's answer text only.
+1. **V3 / REQ-03 (critical).** State the full `?detailed=true` answer body from `develop` in REQ-03 and cite where it is defined; then state the simple answer body in full the same way. Remove "unchanged from its `develop` body" and "unchanged from today" (CTR-01 errors) as referents. Keep "no new endpoint".
+2. **V4 (critical).** Reword nfr privacy and rollback so the service stores nothing and state that the operator count is kept in `pm-notes`. Declare the count's store in `data_flows` (who sees it, how long it is kept, basis: an aggregate count with no operator identity).
+3. **R7b (material).** Same fix as item 2: declare the `pm-notes` store with its viewer, retention and basis, or state why it is not a data flow with a reason.
+4. **Q3 fold-in (PDC-03).** Add the 50%–80% band to the success measure and PDC-03: between 50% and 80% at 30 days, keep the field and record below target in the walk-through notes; revert only below 50%. Add it to the kill rule's text so the band has a decision.
+5. **V5 citations.** Replace "Owner's answer to readiness question ..." in PDC-05 and PDC-06 with the owner's answer text only. Replace the `source_stage` and bare `q` values in the manifest's `decisions` with the decision's id and owner answer, not a walk-time paper.
 
 ### Comparison
 
@@ -101,12 +100,11 @@ Single candidate; no comparison. Candidate 1 is not promotable this round.
 
 `revise`, candidate 1, outcome `findings`, next `write-prd`.
 
-1. candidate 1 is handover no: material FAILs R6 and R8, Critical V3 on REQ-03.
-2. R8: ASM-01 is a kill assumption with evidence "assumed", confirmed only at release; Q2 is answered (spike before the prd gate) and not yet folded in.
-3. V3: REQ-03 refers to the health answer "as it was before this work" with no stated referent; Q1 (MAN-1347) says the route is built on `develop`, so both current bodies must be stated and the field applies to both.
-4. R6: CTR-01's consumer includes operators, who are persons.
-5. ASM-02's confirmer is the team `mandate-sandbox-devs`, which the Mandate policy does not allow; the outcome is `findings`.
-6. V5: the decisions and constraints cite the outline, bare Q1–Q4, the Senior PM issues and the brief; these are walk-time citations.
+1. Candidate 1 is handover no: material FAIL R7b; Critical V3 (REQ-03 does not state the `?detailed=true` body) and V4 (nothing stored vs `pm-notes`).
+2. Q3 (MAN-1352) is answered and not folded in: the 50%–80% band has no decision in PDC-03.
+3. Q1 is folded in only in part: REQ-03 states the simple body and only part of the detailed body.
+4. Q2 and ASM-02's confirmer (tech-lead) are folded in: round 1 R8 and the confirmer finding are closed.
+5. V5 remains: PDC-05 and PDC-06 cite a readiness paper in prose.
 
 ## red-team
 
@@ -117,17 +115,21 @@ Not run. The red team runs only for a lone handover-yes candidate. Candidate 1 i
 ```json
 {
   "id": "INIT-MANDATE-ACF6E7",
-  "round": 1,
-  "history": [],
+  "round": 2,
+  "history": [
+    {"round": 1, "action": "revise", "failed": ["R6", "R8", "V3", "V5"], "choice": null, "extra_rounds": null}
+  ],
   "escalation": null,
   "read": [
     "docs/prd/INIT-MANDATE-ACF6E7/1.md",
-    "docs/outline/INIT-MANDATE-ACF6E7.md",
-    "docs/prd/INIT-MANDATE-001.md",
     "docs/prd/INIT-MANDATE-009.md",
-    "config/service-catalog-drivestream-lab.yaml",
     "docs/readiness/INIT-MANDATE-ACF6E7/questions.md",
-    "prayog-skills/delivery-contract.yaml"
+    "docs/readiness/INIT-MANDATE-ACF6E7/report.md",
+    "config/service-catalog-drivestream-lab.yaml",
+    "prayog-skills/skills/run-readiness/SKILL.md",
+    "prayog-skills/skills/run-readiness/references/checks.md",
+    "prayog-skills/references/question-message.md",
+    "prayog-skills/references/escalation.md"
   ],
   "candidates": [
     {
@@ -139,25 +141,25 @@ Not run. The red team runs only for a lone handover-yes candidate. Candidate 1 i
         "R3": {"verdict": "PASS", "quote": "REQ-01: \"The answer body carries a `service` field whose value is `mandate-sandbox-svc`\""},
         "R4": {"verdict": "PASS", "quote": "error is N/A: \"this work adds no failure path\"; empty is N/A: \"the name is a fixed value\""},
         "R5": {"verdict": "PASS", "quote": "actors: \"Operator\", \"Every caller of the health route\", \"Parsers of the health answer\", \"Walk-through facilitator\""},
-        "R6": {"verdict": "FAIL", "material": true, "quote": "CTR-01 consumer: \"every caller of the health route, including strict parsers\""},
+        "R6": {"verdict": "PASS", "quote": "CTR-01 consumer: \"client systems that call the health route, including strict parsers\""},
         "R7": {"verdict": "PASS", "material": true, "quote": "\"Reliability: N/A. The field adds no state, no store and no dependency.\""},
         "R7a": {"verdict": "PASS", "material": true, "quote": "\"The name is the service's own catalogue name, not caller input, so no untrusted input is rendered.\""},
-        "R7b": {"verdict": "PASS", "material": true, "quote": "\"nothing is sent beyond the health answer (no data flow)\""},
-        "R8": {"verdict": "FAIL", "material": true, "quote": "ASM-01: evidence \"assumed\"; confirm by \"product-manager, at release\"; kills_shape true"},
-        "R9": {"verdict": "PASS", "material": true, "quote": "OPQ-01 | PM | no | spec | default"},
+        "R7b": {"verdict": "FAIL", "material": true, "quote": "\"Where the count lands: the facilitator's hand count, written in the walk-through notes (`pm-notes`)\"; data_flows []; nfr privacy \"Nothing is stored\""},
+        "R8": {"verdict": "PASS", "material": true, "quote": "ASM-01 confirm_by \"product-manager, by a spike before the prd gate\"; ASM-02 confirm_by \"tech-lead, before the prd gate and again before release\""},
+        "R9": {"verdict": "PASS", "material": true, "quote": "OPQ-01 PM, blocking no, required by spec, with a default; OPQ-02 PM, blocking no, required by spec"},
         "R10": {"verdict": "PASS", "material": true, "quote": "\"Adjacent lines: none.\""},
         "R11": {"verdict": "PASS", "material": true, "quote": "REQ-01: \"The answer body carries a `service` field\""},
         "R12": {"verdict": "PASS", "material": true, "quote": "\"clients that read the body strictly; a new body field may affect them (ASM-02)\""},
-        "R13": {"verdict": "PASS", "material": false, "quote": "catalogue: mandate-sandbox-svc, status: planned"},
+        "R13": {"verdict": "PASS", "material": false, "quote": "config/service-catalog-drivestream-lab.yaml: mandate-sandbox-svc status: planned"},
         "R14": {"verdict": "PASS", "material": true, "quote": "CAP-01 → JRN-01; JRN-01 defined"},
-        "R15": {"verdict": "PASS", "material": true, "quote": "\"operator reads of the health answer in the window\"; threshold \"at least 80%\"; window \"within 30 days of release\"; lands_in pm-notes"},
+        "R15": {"verdict": "PASS", "material": true, "quote": "\"operator reads of the health answer in the window\"; threshold \"at least 80%\"; window \"within 30 days of release\"; lands_in pm-notes; observability \"the count is a facilitator's hand count\""},
         "V1": {"verdict": "PASS", "severity": "none", "quote": "REQ-01: body field chosen at PDC-01"},
-        "V2": {"verdict": "PASS", "severity": "none", "quote": "INIT-MANDATE-009: \"Today `mandate-sandbox-svc` has a health check\"; no conflict"},
-        "V3": {"verdict": "FAIL", "severity": "critical", "quote": "REQ-03: \"Every other part of the health answer is as it was before this work\""},
-        "V4": {"verdict": "PASS", "severity": "none", "quote": "\"data_flows\": []; nfr privacy \"nothing is sent beyond the health answer\"; lands_in pm-notes"},
-        "V5": {"verdict": "FAIL", "severity": "should-fix", "quote": "decisions: \"outline, ... (Q1)\"; constraints: \"(brief MAN-1334)\""},
+        "V2": {"verdict": "PASS", "severity": "none", "quote": "INIT-MANDATE-009: \"Today `mandate-sandbox-svc` has a health check and an empty internal router and stores nothing\"; no conflict"},
+        "V3": {"verdict": "FAIL", "severity": "critical", "quote": "REQ-03: \"Every other part of the health answer is unchanged from its `develop` body ... the `?detailed=true` answer keeps its postgres and redis checks\"; CTR-01 errors \"unchanged from today\""},
+        "V4": {"verdict": "FAIL", "severity": "critical", "quote": "nfr privacy \"Nothing is stored\"; nfr rollback \"nothing is stored\"; success lands_in \"pm-notes\""},
+        "V5": {"verdict": "FAIL", "severity": "should-fix", "quote": "PDC-05 source \"Owner's answer to readiness question 'Does the health route exist today?'\"; PDC-06 source \"Owner's answer to readiness question\""},
         "V6": {"verdict": "N/A", "severity": "none", "quote": "candidate is not a red-team rival"},
-        "H1": {"verdict": "PASS", "severity": "none", "quote": "PDC-02 / REQ-02: exposure \"every caller ... including callers who did not enter it\" holds; ASM-01, ASM-02 kills_shape and evidence agree with prose"}
+        "H1": {"verdict": "PASS", "severity": "none", "quote": "exposures REQ-02 \"The `service` field is present in the answer; the caller has to ask for nothing\"; kills_shape and evidence agree with ASM-01 and ASM-02 prose; counted_by actor matches the operator count"}
       },
       "adjacent_checks": [],
       "exposure_checks": [
@@ -166,7 +168,7 @@ Not run. The red team runs only for a lone handover-yes candidate. Candidate 1 i
       "data_checks": [],
       "input_checks": [],
       "pending_decisions": [
-        {"n": 1, "decision": "ASM-01", "q": "Q2"}
+        {"n": 1, "decision": "PDC-03", "q": "Q3"}
       ]
     }
   ],
@@ -175,12 +177,11 @@ Not run. The red team runs only for a lone handover-yes candidate. Candidate 1 i
     "action": "revise",
     "n": 1,
     "reasons": [
-      {"id": "1", "text": "candidate 1 is handover no: material FAILs R6 and R8, Critical V3 on REQ-03"},
-      {"id": "2", "text": "R8: ASM-01 is a kill assumption with evidence assumed, confirmed at release; Q2 is answered (spike before the prd gate) and not yet folded in"},
-      {"id": "3", "text": "V3: REQ-03 refers to the health answer as it was before this work with no stated referent; Q1 says the route is built on develop, so both current bodies must be stated"},
-      {"id": "4", "text": "R6: CTR-01 consumer includes operators, who are persons"},
-      {"id": "5", "text": "candidate 1 ASM-02 names the team mandate-sandbox-devs as confirmer, which is not a pin role, so the outcome is findings"},
-      {"id": "6", "text": "V5: decisions and constraints cite the outline, bare Q1–Q4, Senior PM issues and the brief"}
+      {"id": "1", "text": "candidate 1 is handover no: material FAIL R7b; Critical V3 (REQ-03 does not state the ?detailed=true body) and V4 (nothing stored vs pm-notes)"},
+      {"id": "2", "text": "candidate 1 PDC-03 has no decision for the 50%-80% band; Q3 is answered and not yet folded in"},
+      {"id": "3", "text": "candidate 1 REQ-03 folds Q1 only in part: the simple answer body is stated, the ?detailed=true body is not"},
+      {"id": "4", "text": "candidate 1 Q2 is folded in (ASM-01 spike) and ASM-02 names tech-lead, so round 1 R8 and the confirmer finding are closed"},
+      {"id": "5", "text": "candidate 1 V5: PDC-05 and PDC-06 cite a readiness question in prose"}
     ]
   },
   "promote_decision": null,
