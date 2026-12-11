@@ -1,0 +1,35 @@
+# Questions — INIT-MANDATE-ACF6E7
+
+## Q1 of 3 — Does the health route exist today?
+
+- question: Candidate 1 adds a `service` field to the health answer that operators already read, and its requirement REQ-03 (the one that keeps the rest of the health answer unchanged) assumes the answer exists today. But `config/service-catalog-drivestream-lab.yaml` lists `mandate-sandbox-svc` as `status: planned`, while `docs/prd/INIT-MANDATE-009.md` says the service "has a health check" today. The files disagree, and the answer decides whether this work only adds a field or also builds the route (which breaks the "no new endpoint" constraint).
+- scenario: the readiness judge cannot settle this from the files. If the route is not built, the candidate's constraints, REQ-03 and the success measure all describe a route that does not exist yet, so the spec would guess the current body.
+- example: "The health route of mandate-sandbox-svc is live today; its answer body is `<current body>`, defined in `<path>`. Candidate 1 adds one `service` field and leaves the rest unchanged."
+- recommendation: A — candidate 1 is written as an addition to an existing answer; if the route is not live, that premise fails and the scope must be re-cut before any other row can be settled.
+- options:
+  - A: The route is live today. Candidate 1 states the current health answer body in REQ-03 and cites where it is defined.. Pros: Keeps the scope as written: one field added to an existing answer.. Cons: Requires the current body to be written into the PRD..
+  - B: The route is not built yet. The work includes the route, so the "no new endpoint" constraint is withdrawn and the scope is re-cut.. Pros: Matches the catalogue status.. Cons: Breaks the candidate's constraints and needs a new outline..
+  - C: Mixed or other (your own words).. Pros: Covers a case the files do not show.. Cons: Needs a further round to settle..
+- raiser: product-manager
+- blocks: true
+- kind: scope
+- answer: C — the route is built on develop of mandate-sandbox-svc but not on main. Keep the scope as written: one service field added to the existing health answer, on both the simple and ?detailed=true answers. No new endpoint. REQ-03 must state both current bodies from develop. Confidence medium: deployment state of develop is unverified; mandate-sandbox-devs can confirm it. (Senior Product Manager, MAN-1347)
+- round: 1
+- applies-to: 1
+
+## Q2 of 3 — How is the kill assumption confirmed?
+
+- question: The kill assumption ASM-01 (operators read the service name on the first read of the health answer) is the kill: if it is false, the field is reverted and the shape dies (the success-and-kill decision PDC-03). Its evidence is "assumed", nobody has observed it, and its confirm-by is "product-manager, at release". The release is after the prd gate, so the kill assumption is not checked before anything is built on it.
+- scenario: the readiness rule requires a kill assumption with no evidence to be confirmed at the prd gate or by a named spike, not at or after release. The candidate has neither, so the handover is no until one is chosen.
+- example: "The kill assumption is confirmed before the prd gate by a spike at the next walk-through: the facilitator shows the health answer to each operator and records whether the service name is the first thing read; the result is written in the walk-through notes."
+- recommendation: A — it is the only option that gives evidence before the build, and the walk-through the success measure already uses can carry it at low cost.
+- options:
+  - A: Name a spike before the prd gate: the walk-through facilitator shows the health answer to operators and records whether the name is read first (the requirement REQ-01, the answer body carries the field, and the requirement REQ-02, every caller sees it).. Pros: Gives evidence before the build; uses the walk-through that already exists.. Cons: Small sample; delays the gate until the walk-through..
+  - B: Confirm the kill assumption at the prd gate by the product manager's judgement, with no spike; the PDC-03 kill test after release remains the only evidence.. Pros: No delay; matches the outline's default.. Cons: The core assumption is built on with no evidence; the kill only tests it after release..
+  - C: Something else, in your own words.. Pros: Covers a case the options do not.. Cons: Needs a further round..
+- raiser: product-manager
+- blocks: false
+- kind: success
+- answer: A — name a spike before the prd gate at the next walk-through: the facilitator observes operators and records whether the service name is read first; falsified if fewer than half of the observed operators read the name first. (Senior Product Manager, MAN-1348)
+- round: 1
+- applies-to: 1
