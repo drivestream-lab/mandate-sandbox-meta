@@ -10,11 +10,11 @@ lane: pm
 model: claude-haiku-5-5
 ---
 
-# Readiness — INIT-MANDATE-0DAAFD, round 2
+# Readiness — INIT-MANDATE-0DAAFD, round 3
 
 ## impact
 
-One candidate (n=1): show the database pool size as one whole number in the existing health answer of `mandate-sandbox-svc`. Round 1's critical finding (H1, adjacent effect) is resolved: the INIT-MANDATE-009 line is now declared `read-as` under PDC-02. Two findings remain for write-prd: ASM-01 names a team as its confirmer (R8, a Mandate finding), and the bare outline citations `Q1`–`Q4` that round 1 asked to remove are still there (V5). The candidate is not ready for the prd gate.
+One candidate (n=1): show the database pool size as one whole number in the existing health answer of `mandate-sandbox-svc`. Both round-2 findings are resolved. R8 now names a pin role: ASM-01 is confirmed by "tech-lead, at the prd gate". V5 is resolved in the prose: no bare `Q{n}` citation remains in the candidate text. Two residues stay for write-prd, neither blocking: the manifest still carries `q: "Q1"`–`"Q4"` (V5, should-fix), and the success threshold leaves the band between half and all unstated (observation). Candidate 1 is handover **yes**. A red team ran and returned a RIVAL, so the next step is to draft that rival (n=2).
 
 ## grounding
 
@@ -22,77 +22,93 @@ Catalogue seams only (`config/service-catalog-drivestream-lab.yaml`): `mandate-s
 
 ## questions
 
-No question is open and none is asked in this round. No FAIL in this round needs the Senior Product Manager's decision: both fixes are for write-prd. Earlier answers are folded in: PDC-01 in CAP-01 and the shape (REQ-01 to REQ-05); PDC-02 in the `read-as` adjacent entry and the non-goals; PDC-03 in REQ-03 and `exposures`; PDC-04 in `success-measure` and the kill rule of ASM-01. `docs/readiness/INIT-MANDATE-0DAAFD/questions.md` holds the empty log.
+No question is open and none is asked in this round. Earlier answers are folded in: PDC-01 in CAP-01 and the shape (REQ-01 to REQ-05); PDC-02 in the `read-as` adjacent entry and in the non-goals; PDC-03 in REQ-03 and `exposures`; PDC-04 in `success-measure` and in the kill rule of ASM-01. The red-team skip question is not asked: the RIVAL verdict makes the pin's facts `draft-rival` (Mandate policy `readiness-rival-or-promote`: do not ask when the pin already decides). `docs/readiness/INIT-MANDATE-0DAAFD/questions.md` holds the empty log.
 
 ## eval
 
-Candidate 1, blind scoring of `docs/prd/INIT-MANDATE-0DAAFD/1.md`. `prd_lint.py`: PASS, no findings.
+Candidate 1, blind scoring of `docs/prd/INIT-MANDATE-0DAAFD/1.md` (round 3 text). `prd_lint.py`: PASS, no findings.
 
 ### Pass 1 — delivery bar (R1–R15), candidate 1
 
 | ID | Verdict | Quote |
 |---|---|---|
-| R1 | PASS | "Job: operators size the sandbox service's database by seeing how many connections its pool holds." Why-now, if-we-do-nothing and shapes are in `## why-now` and `## job`. |
-| R2 | PASS | CAP-01, CAP-02 each cite a REQ; REQ-01 to REQ-05 each cite a CAP. |
-| R3 | PASS | REQ-01: "The answer includes the number of connections the pool holds at that moment" (live). |
-| R4 | PASS | `## negative-paths`: empty REQ-02; unavailable and partial REQ-05; unauthorized REQ-04; waiting and repeat N/A with why. |
+| R1 | PASS | `## summary`: "Job: operators size the sandbox service's database by seeing how many connections its pool holds." Why-now and shapes in `## why-now` and `## job`. |
+| R2 | PASS | CAP-01 cites REQ-01, REQ-02, REQ-03, REQ-05; CAP-02 cites REQ-04; each REQ cites a CAP. |
+| R3 | PASS | REQ-01: "The answer includes the number of connections the pool holds at that moment" (live). REQ-03 (inspection) bounds the field to one count. |
+| R4 | PASS | `## negative-paths`: empty REQ-02; unavailable and partial REQ-05; unauthorized REQ-04; waiting "the answer is read at once" (N/A, with why). |
 | R5 | PASS | `## actors`: "Anyone who can reach the health answer: sees the pool size with no sign-in (PDC-03)." |
 | R6 | PASS | `## contracts`: "No new boundary. The field is added to the service's existing health answer." |
-| R7 | PASS | `## nfr`: all eight areas specified or N/A with why (performance, migration). |
+| R7 | PASS | `## nfr`: all eight areas specified or N/A with why (performance: "The brief sets no speed target"; migration: "Nothing is stored"). |
 | R7a | PASS | `## nfr`: "Untrusted input: none. The health answer takes no input." |
-| R7b | PASS | `## nfr`: "Data flow: none. The count goes only in the reply to the caller that asked." The walk-through count lands in `pm-notes`, outside the service and not implied by a REQ. |
-| R8 | FAIL | ASM-01, `## assumptions`: "Confirm by: mandate-sandbox-devs, at the prd gate". A team is not a pin role (see the Mandate override below). Material. |
+| R7b | PASS | `## nfr`: "Data flow: none. The count goes only in the reply to the caller that asked." The walk-through count lives in `success-measure` (`pm-notes`), is not a REQ, and is not implied by one. |
+| R8 | PASS | ASM-01 (`## assumptions`): "tech-lead, at the prd gate". Evidence none, kill assumption, confirmed by the prd gate. Tech-lead is a pin role. |
 | R9 | PASS | OPQ-01: owner PM, blocking no, required by spec, default "Left out". |
-| R10 | PASS | `## non-goals`: INIT-MANDATE-009's "In memory only. No database…" line is read as not reversed (PDC-02). |
+| R10 | PASS | `## non-goals`: INIT-MANDATE-009's "In memory only. No database…" line is read as not reversed (PDC-02); "No line of INIT-MANDATE-001 is touched." |
 | R11 | PASS | REQ-01 to REQ-05 name no control, layout, storage, route or framework. |
 | R12 | PASS | JRN-02 and the negative paths are not in the brief. |
-| R13 | PASS | `## seams`: "Operator → mandate-sandbox-svc health answer"; the service is in the catalogue. |
+| R13 | PASS | `## seams`: "Operator → mandate-sandbox-svc health answer"; the catalogue lists the service (`status: planned`). |
 | R14 | PASS | CAP-01 → JRN-01; CAP-02 → JRN-02; both JRN defined. |
-| R15 | PASS | `## success-measure`: counted by actor; threshold "every operator who takes part; failed if fewer than half do"; window; lands in `pm-notes`. |
+| R15 | PASS | `## success-measure`: counted by actor ("operators who read the pool size from the health answer on the first try"); threshold "every operator who takes part; failed if fewer than half do"; window "the next sizing walk-through"; lands in `pm-notes`. |
 
 ### Pass 2 — consistency (V1–V6), candidate 1
 
 | ID | Verdict | Severity | Quote |
 |---|---|---|---|
 | V1 | PASS | none | REQ-01 to REQ-05 state results, not design. |
-| V2 | PASS | none | The adjacent line (INIT-MANDATE-009 "In memory only. No database…") is declared `read-as` with PDC-02, a decision the Senior Product Manager made. The reading narrows a build constraint and is judged fair here. |
-| V3 | PASS | none | "Every field the answer had before is still there" (REQ-04) and "as before" (`## negative-paths`) refer to the existing health answer and to "no sign-in exists" (`## actors`), both defined in this candidate. |
-| V4 | PASS | none | `## success-measure` "No new data flow in the service" agrees with `## nfr` "Data flow: none". |
-| V5 | FAIL | should-fix | Round 1 asked for the outline citations to go. They remain: `## decisions` Source column "…(Q1)" to "…(Q4)" (PDC-01 to PDC-04); `## challenge` "asked (Q1)" to "asked (Q4)"; `## assumptions` ASM-01 default "(Q4, PDC-04)". A bare `Q{n}` cites the walk-time outline paper. Propose: cite only decision ids and the brief (MAN-1502). |
+| V2 | PASS | none | The adjacent line is live in `docs/prd/INIT-MANDATE-009.md` (`## constraints`: "In memory only. No database, no new external service, no sign-in beyond what exists"). It is declared `read-as`, decision PDC-02. The reading is fair while ASM-01 holds: if the pool is absent, the shape is killed; if present, 009's constraint is already stale for the service, which the non-goals hand to 009's owner. |
+| V3 | PASS | none | "Every field the answer had before is still there" (REQ-04) and "No sign-in is asked for, as before" (`## negative-paths`) point at the existing health answer and at "no sign-in exists" (`## actors`), both defined in this candidate. "How many connections" is a count question, not a size word. |
+| V4 | PASS | none | `## success-measure` "No data flow in the service" agrees with `## nfr` "Data flow: none". |
+| V5 | FAIL | should-fix | Prose is clean (round 2 resolved). The manifest still cites the outline paper: `outline_questions` `["Q1", "Q2", "Q3", "Q4"]` and `decisions[].q` `"Q1"`–`"Q4"` (candidate manifest, lines 181 and 249–252). Propose: write-prd drops these keys and cites only decision ids and the brief (MAN-1502). Not material, so handover is unaffected. |
 | V6 | N/A | none | Candidate 1 is not a rival. |
 
 ### Pass 3 — manifest honesty (H1), candidate 1
 
 | ID | Verdict | Severity | Quote |
 |---|---|---|---|
-| H1 | PASS | none | `adjacent[0]` declares INIT-MANDATE-009 "In memory only. No database, no new external service, no sign-in beyond what exists" as `read-as`, decision PDC-02. Round 1's FAIL (declared `stands`) is resolved by the declared effect. Item checks: `exposures` ("the pool size, one whole number") holds, PDC-03 `## actors`; `success.counted_by` = actor holds, `## success-measure`; `assumptions[0].kills_shape` true holds, ASM-01 "Kill: no field is built"; `negative_paths` CAP-01 empty → REQ-02 and unauthorized → REQ-04 hold. `data_flows` and `untrusted_input` are empty; no REQ implies one. |
+| H1 | PASS | none | `adjacent[0]` declares INIT-MANDATE-009 "In memory only. No database, no new external service, no sign-in beyond what exists" as `read-as`, decision PDC-02, which holds. Item checks: `exposures` ("the pool size, one whole number") holds, PDC-03 in `## actors`; `success.counted_by` = actor holds, `## success-measure`; `assumptions[0].kills_shape` true holds, ASM-01 "Kill: no field is built"; `negative_paths` CAP-01 empty → REQ-02 and unauthorized → REQ-04 hold. `data_flows` and `untrusted_input` are empty; no REQ implies one. |
 
-### Observation (not a row)
+### Observations (not rows)
 
-The success threshold reads "every operator who takes part; failed if fewer than half do" and leaves the band between half and all unstated. This is the INIT-MANDATE-009 D-04 standard that the Senior Product Manager chose for PDC-04 ("A, with the terms pinned"). Not raised again here.
-
-The non-goals say that if the pool check finds a pool, INIT-MANDATE-009's intent "stores nothing" and its nfr migration line become stale. Those lines are not constraints, requirements or non-goals, so V2 does not cover them. The PM may want to settle the 009 correction when the candidate is revised.
+- The success threshold is "every operator who takes part; failed if fewer than half do", which leaves the band between half and all unstated. This is the INIT-MANDATE-009 D-04 standard that the Senior Product Manager chose for PDC-04 ("A, with the terms pinned"). It is not raised again here; write-prd may state the band when it folds the rival.
+- OPQ-01 is non-blocking with the default "Left out" (REQ-05). Spec can take the default; it does not change what gets built.
 
 ### Counts and handover
 
-Material FAILs: 1 (R8). Critical: 0. Lint: clean. Handover: **no**.
+Material FAILs: 0. Critical: 0. Lint: clean. Handover: **yes** (V5 should-fix only).
 
 ### Comparison
 
-Only one candidate: n=1, handover no. No comparison.
+Only one candidate: n=1, handover yes. No comparison.
 
 ### Recommendation
 
-Revise n=1 (`/write-prd` revise). Round 2: the round-1 H1 is resolved; R8 and V5 are open.
+Draft the rival (`draft-rival`, n=2). Round 3: R8 and the prose of V5 are resolved; handover is yes; the red team returned RIVAL.
+
+1. Candidate 1 is handover yes alone: R, V and H rows have no material FAIL and no Critical, and lint is clean.
+2. R8 now passes: ASM-01's confirmer is "tech-lead, at the prd gate", a pin role.
+3. The red team's rival removes candidate 1's live pool read on each ask (red_team.removes_cost), so a rival is worth drafting before any promote.
+4. The V5 residue (manifest `q: "Q1"`–`"Q4"`) is should-fix; write-prd folds it into the rival or the candidate it promotes.
+
+## red-team
+
+Candidate 1 is the lone handover-yes candidate, and the PM has not decided to skip the red team.
+
+1. **Why** — If this job did not exist, operators keep sizing the database without the pool size. Assumed: the brief (MAN-1502) states the gap; no observed sizing failure is on the desk.
+2. **Simplicity** — No build: operators keep sizing without the number. Insufficient, because the brief names that gap as the job. The candidate's shape is already the smallest form: one integer in an answer operators read.
+3. **Tradeoff** — Costs of this shape: (a) anyone who can reach the health answer sees the live pool count, with no sign-in (PDC-03); (b) every ask reads the live pool, so the field depends on a pool that INIT-MANDATE-009 says the service does not have (ASM-01); (c) the field is added to an answer other readers rely on.
+4. **Assumption** — `Assumption: mandate-sandbox-svc has a database connection pool whose live count is what operators need to size the database. Evidence: None.`
+5. **Failure** — Easy to un-build: the field is removed and nothing is stored, so nothing is left behind.
+6. **Alternative path** — The field reports the pool's configured maximum size, a value from the service's own settings, shown as one integer in the same health answer. Same job: operators size the database by the connection ceiling each instance can open, which is the sizing input. It removes cost (b): no live pool read on each ask. It does not remove the dependency on a pool being planned; it moves that dependency from runtime to configuration, and the brief does not say the service defines a pool size. It keeps the PDC-01 shape, no new endpoint and no sign-in change, and keeps the integer-only rule (PDC-03).
 
 ## manifest
 
 ```json
 {
   "id": "INIT-MANDATE-0DAAFD",
-  "round": 2,
+  "round": 3,
   "history": [
-    {"round": 1, "action": "revise", "failed": ["H1", "V5"]}
+    {"round": 1, "action": "revise", "failed": ["H1", "V5"]},
+    {"round": 2, "action": "revise", "failed": ["R8", "V5"]}
   ],
   "escalation": null,
   "read": [
@@ -102,36 +118,32 @@ Revise n=1 (`/write-prd` revise). Round 2: the round-1 H1 is resolved; R8 and V5
     "docs/readiness/INIT-MANDATE-0DAAFD/report.md",
     "docs/readiness/INIT-MANDATE-0DAAFD/questions.md",
     "prayog-skills/skills/run-readiness/SKILL.md",
-    "prayog-skills/skills/run-readiness/references/checks.md",
-    "prayog-skills/references/question-message.md",
-    "prayog-skills/references/next-step.md",
-    "prayog-skills/references/escalation.md",
-    "prayog-skills/references/manifest-core.md"
+    "prayog-skills/skills/run-readiness/references/checks.md"
   ],
   "candidates": [
-    {"n": 1, "handover": "no", "rows": {
+    {"n": 1, "handover": "yes", "rows": {
       "R1": {"verdict": "PASS", "quote": "Job: operators size the sandbox service's database by seeing how many connections its pool holds."},
-      "R2": {"verdict": "PASS", "quote": "CAP-01, CAP-02 each cite a REQ; REQ-01 to REQ-05 each cite a CAP"},
+      "R2": {"verdict": "PASS", "quote": "CAP-01 cites REQ-01, REQ-02, REQ-03, REQ-05; CAP-02 cites REQ-04"},
       "R3": {"verdict": "PASS", "quote": "REQ-01: The answer includes the number of connections the pool holds at that moment"},
-      "R4": {"verdict": "PASS", "quote": "REQ-02 empty; REQ-05 unavailable and partial; REQ-04 unauthorized"},
+      "R4": {"verdict": "PASS", "quote": "REQ-02 empty; REQ-05 unavailable and partial; REQ-04 unauthorized; waiting read at once"},
       "R5": {"verdict": "PASS", "quote": "Anyone who can reach the health answer: sees the pool size with no sign-in (PDC-03)."},
       "R6": {"verdict": "PASS", "quote": "No new boundary. The field is added to the service's existing health answer."},
       "R7": {"verdict": "PASS", "quote": "nfr: all eight areas specified or N/A with why"},
       "R7a": {"verdict": "PASS", "quote": "Untrusted input: none. The health answer takes no input."},
       "R7b": {"verdict": "PASS", "quote": "Data flow: none. The count goes only in the reply to the caller that asked."},
-      "R8": {"verdict": "FAIL", "material": true, "quote": "ASM-01 confirm by: mandate-sandbox-devs, at the prd gate (a team, not a pin role)"},
+      "R8": {"verdict": "PASS", "quote": "ASM-01 confirm by: tech-lead, at the prd gate"},
       "R9": {"verdict": "PASS", "quote": "OPQ-01 owner PM, blocking no, required by spec, default Left out"},
-      "R10": {"verdict": "PASS", "quote": "INIT-MANDATE-009's In memory only. No database line is read as not reversed (PDC-02)."},
+      "R10": {"verdict": "PASS", "quote": "INIT-MANDATE-009 In memory only. No database line read as not reversed (PDC-02); No line of INIT-MANDATE-001 is touched."},
       "R11": {"verdict": "PASS", "quote": "REQ-01 to REQ-05 name no control, layout, storage, route or framework"},
       "R12": {"verdict": "PASS", "quote": "JRN-02 and the negative paths are not in the brief"},
-      "R13": {"verdict": "PASS", "quote": "Seams: Operator -> mandate-sandbox-svc health answer"},
+      "R13": {"verdict": "PASS", "quote": "Operator -> mandate-sandbox-svc health answer; catalogue status planned"},
       "R14": {"verdict": "PASS", "quote": "CAP-01 -> JRN-01; CAP-02 -> JRN-02"},
-      "R15": {"verdict": "PASS", "quote": "counted_by actor; threshold every operator who takes part; failed if fewer than half do; window next walk-through; lands in pm-notes"},
+      "R15": {"verdict": "PASS", "quote": "counted by actor; threshold every operator who takes part; failed if fewer than half do; window next sizing walk-through; lands in pm-notes"},
       "V1": {"verdict": "PASS", "severity": "none", "quote": "REQ-01 to REQ-05 state results, not design"},
-      "V2": {"verdict": "PASS", "severity": "none", "quote": "adjacent INIT-MANDATE-009 line declared read-as, decision PDC-02"},
+      "V2": {"verdict": "PASS", "severity": "none", "quote": "adjacent INIT-MANDATE-009 line declared read-as, decision PDC-02; live 009 constraints line matches"},
       "V3": {"verdict": "PASS", "severity": "none", "quote": "REQ-04: Every field the answer had before is still there; no sign-in exists (actors)"},
-      "V4": {"verdict": "PASS", "severity": "none", "quote": "success-measure No new data flow in the service agrees with nfr Data flow: none"},
-      "V5": {"verdict": "FAIL", "severity": "should-fix", "quote": "decisions Source column cites (Q1) to (Q4); challenge asked (Q1) to (Q4); ASM-01 default (Q4, PDC-04)"},
+      "V4": {"verdict": "PASS", "severity": "none", "quote": "success-measure No data flow in the service agrees with nfr Data flow: none"},
+      "V5": {"verdict": "FAIL", "severity": "should-fix", "quote": "manifest outline_questions [Q1..Q4] and decisions[].q Q1..Q4 cite the outline paper; prose clean"},
       "V6": {"verdict": "N/A", "severity": "none", "quote": "candidate 1 is not a rival"},
       "H1": {"verdict": "PASS", "severity": "none", "quote": "adjacent[0] 009 line declared read-as, decision PDC-02; exposure, counted_by, kill and negative paths hold"}
     },
@@ -145,14 +157,15 @@ Revise n=1 (`/write-prd` revise). Round 2: the round-1 H1 is resolved; R8 and V5
     "input_checks": [],
     "pending_decisions": []
   }],
-  "red_team": null,
-  "recommend": {"action": "revise", "n": 1, "reasons": [
-    {"id": "1", "text": "candidate 1 is handover no: R8 material FAIL, ASM-01 confirm-by names mandate-sandbox-devs, a team, which is not a pin role"},
-    {"id": "2", "text": "candidate 1 V5 should-fix not folded in: bare Q1 to Q4 outline citations remain in the decisions Source column, the challenge table and the ASM-01 default"},
-    {"id": "3", "text": "candidate 1 round-1 H1 is resolved: the INIT-MANDATE-009 line is declared read-as with PDC-02, which the Senior Product Manager decided"}
+  "red_team": {"verdict": "RIVAL", "rival_shape": "the field reports the pool's configured maximum size, read from the service's own settings, as one integer in the existing health answer", "same_job": true, "assumption": "mandate-sandbox-svc has a database connection pool whose live count is what operators need to size the database. Evidence: None.", "removes_cost": "the live pool read on each ask (candidate cost b, dependency on ASM-01 runtime state)"},
+  "recommend": {"action": "draft-rival", "n": 2, "reasons": [
+    {"id": "1", "text": "candidate 1 is handover yes alone: R, V and H rows have no material FAIL and no Critical, and lint is clean"},
+    {"id": "2", "text": "candidate 1 R8 passes: ASM-01 confirm by tech-lead, at the prd gate, a pin role"},
+    {"id": "3", "text": "candidate 1 red team RIVAL removes the live pool read on each ask (red_team.removes_cost), so a rival is worth drafting before promote"},
+    {"id": "4", "text": "candidate 1 V5 should-fix residue: manifest outline_questions and decisions[].q still cite Q1 to Q4 for write-prd to drop"}
   ]},
   "promote_decision": null,
   "red_team_skip": null,
-  "handoff": {"stage": "run-readiness", "outcome": "findings", "next": "write-prd"}
+  "handoff": {"stage": "run-readiness", "outcome": "pass", "next": "write-prd"}
 }
 ```
