@@ -17,3 +17,20 @@
 - round: 1
 - applies-to: 1
 - changes_prd: true
+
+## Q2 of 2 — Where does the first-try count land: PM notes or release notes?
+
+- question: Where does the Release & Ops Lead's count of operators' first-try reads land after the release that carries the field, for the success decision PDC-05 (first-try read success measure)?
+- scenario: After the release that carries the field, once the Release & Ops Lead gives the count to the Product Manager (success-measure and journey JRN-02, step 3). The PRD's destination must match the owner's recorded decision.
+- example: The Release & Ops Lead counts the reports and gives the count to the Product Manager, who records it in PM notes (`pm-notes`).
+- recommendation: A — The Senior Product Manager decided option A on MAN-2021 (comment of 2026-12-12 07:28:47), and the PRD already follows it throughout. Q1 condition (3) stays as first recorded; this entry makes the log agree with the PRD.
+- options:
+  - A: The count is recorded in PM notes (`pm-notes`).. Pros: Keeps the count with the Product Manager's record; matches data flows 2 and 3 in the PRD.. Cons: Not in the release notes, which Q1 condition (3) first named..
+  - B: The count is written in the release notes.. Pros: Matches Q1 condition (3) as first recorded.. Cons: Splits the count from the per-environment check result the Product Manager records..
+- raiser: product-manager
+- blocks: false
+- kind: success
+- answer: A — PM notes (`pm-notes`), decided by the Senior Product Manager on MAN-2021 (option A). Q1 condition (3) stays as first recorded.
+- round: 3
+- applies-to: 1
+- changes_prd: true
